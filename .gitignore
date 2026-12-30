@@ -31,3 +31,5 @@ backup/
 **/key.properties
 *firebase*adminsdk*.json
 *service_account*.json
+
+.migration/
