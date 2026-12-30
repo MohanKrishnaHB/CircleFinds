@@ -1,0 +1,8 @@
+I am building an app whose purpose is to share details(link and name) of products you buy and use with your friends and family.
+
+I have choosen flutterflow as frontend with firebase authentication, Django as backend with azure to host backend and database.
+
+Create a html document for 2 pages: 
+1. privacy policy page 
+2. terms & conditions page.
+3. home page: I want to the page to have information about what the app is about and links and qr codes to apps in playstore and appstore and in footer links to privacy policy and terms and condition

@@ -1,0 +1,5 @@
+let's update the product detail page:
+1. reduce product title font size and limit it to 3 lines with ... at the end and when clicked it can expand to show full title.
+2. below product title remove current layout and show list of users whom you are following with their review star and review comments
+3. then show list of 2nd level followers review if any, ex: if A is our current user, A follows B and B follows C, if C has added review then show it as B's friend has added review
+3. then list of public users who has added review

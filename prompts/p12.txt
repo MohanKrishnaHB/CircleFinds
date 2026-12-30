@@ -1,0 +1,108 @@
+I want to build a feature which reduces user onboarding effort, I have explained with what what I have come up with so far and your job is to ask me clarifying questions until I tell you to stop.
+Our job together is to explore all of the important edges of this feature. continue to question my assumptions and force me to clarify important points until I tell you we are done.
+
+Here is what I’ve come up with so far:
+on registration flow I am thinking of eliminating all fields and keep only name (which goes to field firstname)
+- as many fields for user creation is blank true, we will give all blank and for user name pass phonehash+name
+- and for contacts access, we will ask for contacts access as-is but don't show buttons to choose share preferences and contacts, we will keep share preference as all contacts
+- we will show that allow contacts access button as-is with same functionality
+
+=======================================
+Name & identity
+Is name required? If the user taps through with an empty name, do we block registration, auto-fill something like "CircleFinds User", or allow blank first_name?
+
+user_name = phoneHash + name — what exact format do you want?
+
+Example: a1b2c3d4john vs a1b2c3d4_john vs john_a1b2c3d4?
+user_name has a 64-char limit and must be unique. Phone hash alone is ~32 chars — what if two users pick the same name?
+Should user_name be human-readable at all? It’s used in profile links (/users/{user_name}/). Are you okay with opaque usernames like f83a9c2ePriya, or should we keep a readable slug and only use hash as a collision suffix?
+
+What displays across the app when only first_name exists — feed cards, product detail (“shared by …”), profile header? Is showing just first name enough, or should we fall back to phone number / username?
+
+Registration flow itself
+Do we still show a registration screen, or auto-register after OTP and land directly on onboarding (Add Product)?
+
+Profile photo tap-to-add — remove entirely from registration, or keep as optional (doesn’t block progress)?
+
+After simplified registration, do you want to nudge users later to complete profile (photo, last name, etc.) via profile page, banner, or skip entirely?
+
+Contacts & sharing defaults
+When you say “share preference as all contacts” — you mean backend visibility_preference = my_contacts (current “All contacts” chip), correct? Not everyone?
+
+If user denies contacts on registration, we still register with my_contacts and sync contacts later when granted — same as today?
+
+Do we still sync contacts immediately when permission is granted during registration, or defer sync until home page entry?
+
+Without contact picker UI at registration, every synced contact gets products_share_allowed = true by default — is that always correct, even if they later switch to “Except selected” in Privacy?
+
+Backend / data edge cases
+country_code is currently sent on register (used for contact region parsing). Still required even with minimal form, or derive from phone number during login?
+
+Gender validation on backend rejects empty string if sent — should we omit the field entirely rather than pass blank?
+
+Existing users who already registered with full profile — no migration/change, only new registrations?
+
+Product onboarding (still part of flow?)
+After registration, do we still force Add Product onboarding before home, or skip that too for faster entry?
+
+If they skip/deny contacts and skip adding a product, what should home show — empty feed + banner only?
+
+Assumption to challenge
+Biggest assumption: fewer fields = faster onboarding. But contacts permission prompt + Add Product onboarding may still dominate time. Is removing profile fields the main win, or are you also open to changing/deferring those steps?
+--------------------------------------
+1. let's make name required
+2. let's make it this way - phoneHash + userid = a1b2c3d4bcas123
+3. it doesn't have to be human readable
+4. first name is enough
+5. as we need name, we have to keep registration screen
+6. keep as optional
+7. not needed for now
+8. my_contacts
+9. yes
+10. this behavior will remain as is
+11. yes, by default it will be true, if they change it in Privacy screen then we will re sync it with update preference
+12. we will keep this functionality as is, as this field was not visible for user on registration page, it's fine
+13. yes, omit it
+14. only new registration
+15. we will keep it as is
+16. keep it as is
+17. ok, let's give a button at the top of "Add Product onboarding page" to skip to home page saying add later
+=======================================
+
+--------------------------------------
+1. let's do what is best
+2. let's keep it full
+3. let it be as is
+4. yes
+5. Name
+6. min length (2 chars), Block numbers-only
+7. only trim starting and ending white spaces
+8. correct
+9. let's remove it
+10. yes
+11. AppBar text button 
+12. correct, same behavior
+13. correct
+14. disabled
+15. correct
+16. show generic error and retry
+17. yes
+18. all in one pass
+
+Done
+=======================================
+
+--------------------------------------
+
+I have published the app in app store and playstore, when users are submiting otp then are getting below error
+"the sms code has expired. please re-sent the verification code to try again"
+
+it is only happening to new users, existing users are able to login
+
+
+another issue: everytime a user enters phone number he is routed to browser to check if he is not robot or not, can we remove it or do it in background I want users to move next immidiatly
+
+
+I am seeing a message saying "Sending your code… If a quick security check appears, complete it and return here." on otp screen, I think now we have just moved that loader into otp screen
+
+let's revert only this change let the wait be on phonenumber screen how it was earlier, all other changes are good

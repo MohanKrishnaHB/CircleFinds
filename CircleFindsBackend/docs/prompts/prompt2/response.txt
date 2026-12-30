@@ -1,0 +1,48 @@
+Here are the next steps you can take from this point forward:
+
+Firebase Configuration
+
+Create a Firebase service account key and save it locally (e.g., firebase-adminsdk.json).
+
+Add its path in .env as FIREBASE_CREDENTIALS_PATH=/path/to/firebase-adminsdk.json.
+
+Environment Setup
+
+Create a .env file with:
+
+SECRET_KEY=your-secret-key
+FIREBASE_STORAGE_BUCKET=your-app.appspot.com
+FIREBASE_CREDENTIALS_PATH=/absolute/path/to/firebase-adminsdk.json
+
+
+Then run:
+
+make init
+make run
+
+
+FlutterFlow Integration
+
+Use the API endpoints from this project in FlutterFlow using the “API Calls” feature.
+
+Add the Authorization header with Firebase user’s ID token for secure access.
+
+Testing
+
+Upload test products using curl or Postman.
+
+Verify uploads appear in Firebase Storage and the links are public.
+
+Next Development Milestones
+
+✅ Implement pagination and filters for products/feed/search.
+
+✅ Add visibility_preference logic to control sharing scope.
+
+✅ Build /feed/, /profile/, /search/ endpoints next.
+
+✅ Add proper error handling and logging.
+
+✅ Add Firebase Firestore sync if needed later for analytics or backup.
+
+Would you like me to write the next three APIs (feed, search, and profile) in the same Django structure?

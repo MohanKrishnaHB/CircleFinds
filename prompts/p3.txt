@@ -1,0 +1,5 @@
+now I ahve developed this app, I want to publish it to goole and apple stores.
+
+I already have an app with this package name in both google and apple which I had published from flutterfow, now I want to publish this app on top of that.
+
+give me detailed steps and assets to publish the app.

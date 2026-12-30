@@ -1,0 +1,33 @@
+# Root .gitignore for the CircleFinds monorepo.
+# CircleFinds-App/.gitignore and CircleFindsBackend/.gitignore still apply inside their folders.
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+
+# Python virtualenvs
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Local data dumps (may contain real user data)
+backup/
+
+# Secrets — never commit
+.env
+*.env
+**/secrets/
+*.pem
+*.p12
+*.p8
+*.jks
+*.keystore
+**/key.properties
+*firebase*adminsdk*.json
+*service_account*.json

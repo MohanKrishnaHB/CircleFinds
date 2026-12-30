@@ -1,0 +1,94 @@
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseNotAllowed
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.decorators import api_view, parser_classes
+from .models import User
+from .serializers import UserSerializer
+import json
+
+# -------------------------------
+# REGISTER USER (POST)
+# -------------------------------
+@csrf_exempt
+@api_view(['POST'])
+@parser_classes([MultiPartParser, FormParser])
+@firebase_auth_required
+def register_user(request, user_info=None):
+    """
+    Create a new user profile.
+    Accepts multipart/form-data for profile_photo.
+    """
+    phone_number = user_info.get('phone_number')
+    user_id = user_info.get('user_id')
+
+    if not (phone_number and user_id):
+        return HttpResponseBadRequest(
+            json.dumps({'error': 'Unauthorized'}),
+            content_type='application/json',
+            status=401
+        )
+
+    # Extract data and file
+    data = request.data.copy()
+    data['phone_number'] = phone_number
+    data['user_id'] = user_id
+
+    serializer = UserSerializer(data=data)
+    if not serializer.is_valid():
+        return HttpResponseBadRequest(
+            json.dumps({'errors': serializer.errors}),
+            content_type='application/json'
+        )
+
+    user = serializer.save()
+    return JsonResponse({'message': 'User created successfully', 'user_id': user.user_id}, status=201)
+
+# -------------------------------
+# USER OPERATIONS (GET, PUT, DELETE)
+# -------------------------------
+@csrf_exempt
+@api_view(['GET', 'PUT', 'DELETE'])
+@parser_classes([MultiPartParser, FormParser])
+@firebase_user_required
+def user_operations(request, user_info=None, user_obj=None):
+    """
+    Handles GET (retrieve), PUT (update), DELETE (remove) for a user.
+    Accepts multipart/form-data for PUT if profile_photo is updated.
+    """
+    user = user_obj
+
+    # -------------------------------
+    # GET — Return user profile
+    # -------------------------------
+    if request.method == 'GET':
+        serializer = UserSerializer(user)
+        return JsonResponse(serializer.data, status=200)
+
+    # -------------------------------
+    # PUT — Update user profile
+    # -------------------------------
+    elif request.method == 'PUT':
+        data = request.data.copy()
+        serializer = UserSerializer(user, data=data, partial=True)
+
+        if not serializer.is_valid():
+            return HttpResponseBadRequest(
+                json.dumps({'errors': serializer.errors}),
+                content_type='application/json'
+            )
+
+        serializer.save()
+        return JsonResponse({'message': 'User updated successfully'}, status=200)
+
+    # -------------------------------
+    # DELETE — Delete user
+    # -------------------------------
+    elif request.method == 'DELETE':
+        user.delete()
+        return JsonResponse({'message': 'User deleted successfully'}, status=200)
+
+    # -------------------------------
+    # Unsupported
+    # -------------------------------
+    else:
+        return HttpResponseNotAllowed(['GET', 'PUT', 'DELETE'])

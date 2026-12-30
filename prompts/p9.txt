@@ -1,0 +1,19 @@
+I saw the changes, they look fine, I have some changes to be done for this.
+below I will mention what changes I need
+
+changes I need:
+- let's ask for contacts access as soon as user lands on register screen.
+- on the banner which is displayed on home screen and other screens when user has not given contacts permission: let's remove dismiss button and add a cross icon at the top to close it(same functionality as dismiss button)
+- in contacts permission new page, I see 2 sentences, let's combine both information and give one simple sentance
+- and on the same new page, open settings button is always displayed, let's display it only when user has not given contacts permission 
+
+let me know if you have doubts
+============================================
+
+-----------------------------------------
+
+============================================
+
+-----------------------------------------
+
+============================================

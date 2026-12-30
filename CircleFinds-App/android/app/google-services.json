@@ -1,0 +1,79 @@
+{
+  "project_info": {
+    "project_number": "1017548264843",
+    "project_id": "circle-finds-x4rbcb",
+    "storage_bucket": "circle-finds-x4rbcb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1017548264843:android:fd1e6095f242795e2c0b8e",
+        "android_client_info": {
+          "package_name": "com.circlefinds.com.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1017548264843-3omk6b896habbmg2h5ub5e0oj948g0nr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.circlefinds.com.app",
+            "certificate_hash": "9bbb3186b2189ef16d8f272bdab59362c395cbb4"
+          }
+        },
+        {
+          "client_id": "1017548264843-88etd70su0hatk0bboljqjr8gn8rvkss.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.circlefinds.com.app",
+            "certificate_hash": "c88b3678e611e4a3eb6329e0213387dacbfb2343"
+          }
+        },
+        {
+          "client_id": "1017548264843-i45j9o5mcf6qnmtgmb4lu4vnupqdi3af.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.circlefinds.com.app",
+            "certificate_hash": "913e63dc57386bf3f0b451ee0ac1034c8bec445a"
+          }
+        },
+        {
+          "client_id": "1017548264843-o49ec43mqgldh301vl0rgh4g1brp6j6t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.circlefinds.com.app",
+            "certificate_hash": "35209b48d983505369c58182c93a55a6c98b17de"
+          }
+        },
+        {
+          "client_id": "1017548264843-g12v4nb9vjr2r2riie9api1tg46nsr3b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEkNY4QUKp0ogtt5zVjihJyGZMj47v4ew"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1017548264843-g12v4nb9vjr2r2riie9api1tg46nsr3b.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1017548264843-2bfoe044tso7pglp1qbr7jd6v0afgbaq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.circlefinds.com.app",
+                "app_store_id": "6759216044"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,27 @@
+as you know circlefinds is the app through which you can find products your friends and family recommand.
+as part of this I am storing some product details which you can find in products model in backend app.
+I want to add another column as product description to store more data about the product which can help in searching, my aim is not to show this field to user but only to use it to help in searching.
+
+setps I a mthinking which are needed to implement this feature (you can update these if you want).
+
+backend
+1. add this fields to model as nullable(empty) column
+2. I see opengraph response contains description in field description at the same level(json field) where it has title and image, so add it in the response of get og details endpoint.
+3. In add product/edit product apis recieve this field as input and store it, if it is empty get it from opengraph call and store it.
+4. In all get endpoints where we are sending product details send this field value also.
+5. In searcg endpoint use the search string to also search this description field along with title field(which is already in implementation).
+
+frontend
+1. In add product screen introduce a hidden field called description whose data will be filled by og response call and sent to api when product is submitted to add.
+2. In edit product screen introduce a hidden field called description whose data will be filled first with what data was in db and later if we get og response call fill it with that and sent to api when product is submitted to edit.
+
+implement this in both frontend and backend, let me know if you have any doubts.
+make sure the apis should be backward compatible.
+
+
+can you create a dummy endpoint with no authentication to load data into this description field by looping through products which has this field as empty by getting them from og details using product link.
+
+can you create another endpoint like this to update image y getting it from og details, give 2 options to this endpoint,
+1. I should be able to run it through all products which has empty product image.
+2. I should be able to run it through all products no matter it already has image or not, update all images.
+3. I should be able to run it through specific product.

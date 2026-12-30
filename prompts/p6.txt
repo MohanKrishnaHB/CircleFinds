@@ -1,0 +1,110 @@
+I got below message from apple 
+'''
+Hello, 
+
+We noticed this is your first app submission and want to congratulate you on joining the Apple Developer Program. We look forward to working together on your submissions.
+
+When App Review identifies an issue with a submission, we’ll contact you with a message in App Store Connect with details about what we found and how to resolve the issue. Learn more about App Review and tips for a smooth review experience. 
+
+See below for additional information about the issues that require your attention for this submission. If you have any questions, we are here to help. Reply to this message in App Store Connect and let us know.
+
+Review Environment
+
+Submission ID: d51a6ee1-e1eb-4f23-b39d-a48010bd8d7d
+Review date: April 28, 2026
+Review Device: iPad Air 11-inch (M3)
+Version reviewed: 1.0 (7)
+
+Guideline 2.1 - Information Needed
+
+
+We need more information to continue the review.
+
+Next Steps
+
+Provide detailed answers to the following questions:
+
+- Does your app upload users’ contacts to your server?
+- Does your app store users’ contacts on your server? 
+
+
+
+Guideline 5.1.1(v) - Data Collection and Storage
+
+
+Issue Description
+
+The app supports account creation but does not include an option to initiate account deletion. Apps that support account creation must also offer account deletion to give users more control of the data they've shared while using an app.
+
+Follow these requirements when updating an app to support account deletion:
+
+- Only offering to temporarily deactivate or disable an account is insufficient.
+- If users need to visit a website to finish deleting their account, include a link directly to the website page where they can complete the process.
+- Apps may include confirmation steps to prevent users from accidentally deleting their account. However, only apps in highly-regulated industries may require users to use customer service resources, such as making a phone call or sending an email, to complete account deletion.
+
+Next Steps
+
+Update the app to support account deletion. Once account deletion has been added, or if it is already in place, reply to this message with a screen recording captured on a physical device that demonstrates:
+
+- Creating a new account or signing in with the demo account
+- Navigating to the account deletion option
+- The complete account deletion flow from initiation to confirmation
+
+Include the recording in the Notes field of the App Review Information section in App Store Connect for future submissions.
+
+If the app is unable to offer account deletion or needs to provide additional customer service flows to facilitate and confirm account deletion, either because the app operates in a highly-regulated industry or for some other reason, reply to App Review in App Store Connect and provide additional information or documentation. For questions regarding legal obligations, check with legal counsel.
+
+Resources
+
+Review frequently asked questions and learn more about the account deletion requirements.
+Support
+
+- Reply to this message in your preferred language if you need assistance. If you need additional support, use the Contact Us module.
+- Consult with fellow developers and Apple engineers on the Apple Developer Forums.
+- Provide feedback on this message and your review experience by completing a short survey.
+'''
+
+add a delete functionality to the app
+- create an api endpoint to delete user and it's related assets from database
+- create a button below logout which says ldelete account which calls delete endpoint and logs out user
+
+and I think we have delt with first issue by adding a popup explaining about contacts permission.
+
+and we don't store users' contacts as raw phonenumbers instead we store it as hashed value so it can't be read as we only need contact to match we can use hashed contact for that
+
+
+
+
+₹₹₹
+1. Does your app upload users’ contacts to your server?
+Yes. The app uploads contact identifiers used for sharing logic but the contacts are hashed before moving to server so they are not readable.
+
+2. Does your app store users’ contacts on your server?
+The app stores hashed contact values (not raw phone numbers) for contact matching and visibility controls. Raw contact phone numbers are not stored as plain values for this feature.
+
+
+- The app now shows an in-app explanation before contact permission.
+- Account deletion is now available in-app: Profile → Delete Account.
+
+₹₹₹
+
+I see you have not implemented an api endpoint to delete user from database, can you create that and also call this api endpoint when requested for account deletion
+
+
+
+₹₹₹
+Thank you for the review feedback.
+
+Contacts data questions:
+
+1. The app uploads contact identifiers used for sharing visibility and matching.
+2. The app stores contact identifiers as hashed values (not raw phone numbers) for matching logic.
+We also added an in-app explanation popup before requesting Contacts permission, explaining why access is needed.
+
+Account deletion (Guideline 5.1.1(v)):
+We have implemented in-app account deletion.
+Path: Profile → Delete Account.
+
+The flow allows users to initiate deletion directly in the app, confirm deletion, and complete removal of account data.
+
+₹₹₹

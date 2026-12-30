@@ -1,0 +1,14 @@
+I submitted the app for review in app store connect and it got rejected with below error and 2 screenshots 
+
+issue:
+- 2.1.0 Performance: App Completeness
+- 5.1.1 Legal: Privacy - Data Collection and Storage
+
+
+I want to sync contacts as soon as user enters into home page, I don't want it to be synced after user enters into privacy screen
+
+revert whatever change you made
+
+add below change:
+add a pop up saying we need your contacts access for app functionality (explain according to app's functionality like: to show products shared by your contacts)
+and then request for contact access, this way we still comply with app store rules

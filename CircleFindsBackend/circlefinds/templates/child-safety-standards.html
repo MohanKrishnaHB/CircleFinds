@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="{% static 'app/images/favicon.png' %}?v=3" sizes="48x48">
+  <link rel="icon" href="{% static 'app/images/favicon.svg' %}?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'app/images/apple-touch-icon.png' %}?v=3">
+  <meta name="theme-color" content="#2F6FDE">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Child Safety Standards - CircleFinds</title>
+  <style>
+    html {overflow-x: hidden;}
+    body {font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin:0; background:#F5F8FE; color:#1B2A45; overflow-wrap: break-word;}
+    header {background: linear-gradient(135deg, #F5F8FE, #D6E3FB); color:#1B2A45; padding:28px 20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.08); margin-bottom:30px;}
+    .brand-lockup {display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:8px;}
+    .brand-lockup img {height:42px; width:auto;}
+    main {padding:32px 20px; max-width:920px; margin:auto; background:white; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,0.05); border:1px solid #D6E2F8;}
+    h2 {color:#1F4FA8; margin-top:28px;}
+    h1, header h2 {color:#1B2A45; margin:0;}
+    header a {color:#1B2A45; text-decoration:none;}
+    p, li {line-height:1.65;}
+    footer {padding:20px; text-align:center; font-size:14px; margin-top:30px; color:#5B6478;}
+    a {color:#1F4FA8; text-decoration:none;}
+    a:hover {text-decoration:underline;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-lockup">
+      <img src="{% static 'app/images/circlefinds_logo.svg' %}" alt="CircleFinds logo">
+      <a href="/"><h1>CircleFinds</h1></a>
+    </div>
+    <h2>Child Safety Standards</h2>
+  </header>
+
+  <main>
+    <p><strong>Last updated:</strong> April 17, 2026</p>
+    <p>
+      CircleFinds is committed to creating a safe environment for users and to handling reports of harmful or inappropriate behavior seriously.
+      These standards apply to all content and interactions on the platform.
+    </p>
+
+    <h2>1. Age-appropriate use</h2>
+    <p>
+      CircleFinds is not intended for unlawful exploitation of minors or for harmful interactions involving children.
+      Users must use the service responsibly and in line with applicable laws and platform policies.
+    </p>
+
+    <h2>2. Prohibited behavior</h2>
+    <ul>
+      <li>No sexual exploitation, abuse, grooming, or endangerment of minors</li>
+      <li>No abusive, threatening, harassing, or hateful content</li>
+      <li>No sharing of harmful, unsafe, or illegal material</li>
+    </ul>
+
+    <h2>3. Reporting and action</h2>
+    <p>
+      If harmful content or behavior is reported or detected, we may investigate, restrict access, remove content, and take further action as appropriate.
+    </p>
+
+    <h2>4. Privacy and protection</h2>
+    <p>
+      We do not knowingly seek personal information from children in violation of applicable law.
+      If we become aware of such information, we will take reasonable steps to address it.
+    </p>
+
+    <h2>5. Contact</h2>
+    <p>
+      To report a child safety concern, contact <a href="mailto:circlefinds.com@gmail.com">circlefinds.com@gmail.com</a>.
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="/">Home</a> | <a href="/privacy/">Privacy Policy</a> | <a href="/terms/">Terms & Conditions</a></p>
+    <p>&copy; 2026 CircleFinds. All rights reserved.</p>
+  </footer>
+</body>
+</html>

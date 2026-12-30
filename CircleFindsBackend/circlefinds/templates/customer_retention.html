@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Customer Retention - CircleFinds</title>
+  <style>
+    :root {
+      --primary: #2F6FDE;
+      --primary-dark: #1F4FA8;
+      --cream: #F5F8FE;
+      --surface: #ffffff;
+      --text: #1B2A45;
+      --muted: #5B6478;
+      --border: #D6E2F8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, #F5F8FE, #D6E3FB);
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--text);
+      opacity: 0.75;
+      font-size: 0.9rem;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-nav a, .header-nav button {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .header-nav a:hover, .header-nav button:hover {
+      background: #ffffff;
+    }
+    .header-nav form {
+      margin: 0;
+    }
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 720px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    thead th {
+      background: #EEF3FD;
+      border-bottom: 1px solid var(--border);
+      color: var(--primary-dark);
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+    thead th:hover {
+      background: #E3ECFC;
+    }
+    thead th .arrow {
+      opacity: 0.4;
+      font-size: 0.75rem;
+      margin-left: 4px;
+    }
+    tbody tr:nth-child(even) {
+      background: #F5F8FE;
+    }
+    tbody tr:hover {
+      background: #E3ECFC;
+    }
+    td.muted, .empty {
+      color: var(--muted);
+    }
+    .count {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Customer Retention</h1>
+      <p>Signed in as {{ request.user.username }}</p>
+    </div>
+    <div class="header-nav">
+      <a href="{% url 'admin:index' %}">Admin Console</a>
+      <form method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <p class="count">{{ users|length }} user{{ users|length|pluralize }}</p>
+    <div class="card">
+      <div class="table-scroll">
+        <table id="retention-table">
+          <thead>
+            <tr>
+              <th data-type="text">Username <span class="arrow">↕</span></th>
+              <th data-type="text">Name <span class="arrow">↕</span></th>
+              <th data-type="date">Joined <span class="arrow">↕</span></th>
+              <th data-type="date">Last added a review <span class="arrow">↕</span></th>
+              <th data-type="date">Last searched <span class="arrow">↕</span></th>
+              <th data-type="date">Last asked for a review <span class="arrow">↕</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>{{ user.user_name }}</td>
+              <td>{{ user.first_name }} {{ user.last_name }}</td>
+              <td data-value="{{ user.created_at|date:'U' }}">{{ user.created_at|date:"M j, Y" }}</td>
+              <td data-value="{{ user.last_review_at|date:'U' }}" {% if not user.last_review_at %}class="muted"{% endif %}>
+                {{ user.last_review_at|date:"M j, Y H:i"|default:"—" }}
+              </td>
+              <td data-value="{{ user.last_search_at|date:'U' }}" {% if not user.last_search_at %}class="muted"{% endif %}>
+                {{ user.last_search_at|date:"M j, Y H:i"|default:"—" }}
+              </td>
+              <td data-value="{{ user.last_asked_at|date:'U' }}" {% if not user.last_asked_at %}class="muted"{% endif %}>
+                {{ user.last_asked_at|date:"M j, Y H:i"|default:"—" }}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Minimal click-to-sort — no library, just reorders <tr> elements by
+    // each column's data-value (dates) or text content (name columns).
+    document.querySelectorAll('#retention-table thead th').forEach((th, index) => {
+      let ascending = true;
+      th.addEventListener('click', () => {
+        const tbody = document.querySelector('#retention-table tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter((row) => row.cells.length > 1);
+        const type = th.dataset.type;
+        rows.sort((a, b) => {
+          const cellA = a.cells[index];
+          const cellB = b.cells[index];
+          let valA = type === 'date' ? (cellA.dataset.value || '0') : cellA.textContent.trim().toLowerCase();
+          let valB = type === 'date' ? (cellB.dataset.value || '0') : cellB.textContent.trim().toLowerCase();
+          if (type === 'date') {
+            valA = Number(valA);
+            valB = Number(valB);
+          }
+          if (valA < valB) return ascending ? -1 : 1;
+          if (valA > valB) return ascending ? 1 : -1;
+          return 0;
+        });
+        rows.forEach((row) => tbody.appendChild(row));
+        ascending = !ascending;
+      });
+    });
+  </script>
+</body>
+</html>

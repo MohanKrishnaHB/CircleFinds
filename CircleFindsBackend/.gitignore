@@ -1,0 +1,66 @@
+# Django
+*.pyc
+__pycache__/
+db.sqlite3
+*.sqlite3
+*.log
+
+# Media and static files
+/media/
+/staticfiles/
+staticfiles/
+media/
+
+# Environment
+.env
+*.env
+venv/
+.venv/
+*.venv/
+
+# Secrets
+secrets/
+*/secrets/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Migrations
+*/migrations/*.pyc
+*/migrations/__pycache__/
+*/migrations/*.py
+
+# Node modules (if using frontend)
+node_modules/
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+
+# Test and build
+*.egg-info/
+dist/
+build/
+
+my_dart_app/.gitignore
+my_dart_app/analysis_options.yaml
+my_dart_app/CHANGELOG.md
+my_dart_app/pubspec.lock
+my_dart_app/pubspec.yaml
+my_dart_app/README.md
+my_dart_app/bin/left.dart
+my_dart_app/bin/my_dart_app.dart
+my_dart_app/bin/right.dart
+my_dart_app/lib/my_dart_app.dart
+my_dart_app/test/my_dart_app_test.dart
+temp/*
+lib/custom_code/*

@@ -1,0 +1,165 @@
+I published my app for review with app store, and I got a response to correct somethings.
+below I will provide the review comment I got and what I have thought so fat to fix those issues.
+your job is to keep asking me clarifying questions until I tell you to stop.
+Our job together is to explore all of the important edges of this feature/fix. Please continue to question my assumptions and force me to clarify important points until I tell you we are done.
+
+
+I got below review comments from app store:
+`Hello,
+
+Thank you for your resubmission. Upon further review, we identified additional issues that need your attention. See below for more information.
+
+If you have any questions, we are here to help. Reply to this message in App Store Connect and let us know.
+
+Review Environment
+
+Submission ID: 2e76477b-112f-48d8-83e1-503625a4f0be
+Review date: May 01, 2026
+Review Device: iPad Air 11-inch (M3)
+Version reviewed: 1.0 (9)
+
+Guideline 5.1.1(iv) - Legal - Privacy - Data Collection and Storage
+
+
+Issue Description
+
+The app encourages or directs users to allow the app to access the contacts. Specifically, the app directs the user to grant permission in the following way(s): 
+
+- A custom message appears before the permission request, and the user can close the message and delay the permission request with the "Not now" button. The user should always proceed to the permission request after the message. 
+
+Permission requests give users control of their personal information. It is important to respect their decision about how their data is used.
+
+Next Steps
+
+To resolve this issue, please revise the permission request process in the app to not include an exit button on the message before the permission request.
+
+If necessary, you may provide more information about why you are requesting permission before the request appears. If the user is trying to use a feature in the app that won't function without access to the contacts, you may include a notification to inform the user and provide a link to the Settings app. 
+
+Resources 
+
+- Learn more about data collection and storage requirements in guideline 5.1.1. 
+- Learn more about designing appropriate permission requests.
+Guideline 5.1.2 - Legal - Privacy - Data Use and Sharing
+
+
+Issue Description
+
+The app accesses user data from the device but does not have the required precautions in place.
+
+Specifically, the app uploads the user's Contact to a server, but the app does not inform the user and request their consent first.
+
+Next Steps
+
+To collect personal data with the app:
+
+- The app must make it clear to the user that their personal data will be uploaded to a server and you must obtain the user's consent before the data is uploaded. 
+
+- The app must state what you will do with the user's Contacts once they have been uploaded to a server. If the app does not upload the user's Contacts to a server, reply to this rejection to confirm and add this information to the App Review Information section of App Store Connect.`
+
+
+So I am thinking of making below changes:
+- We already have a popup before requesting for contacts access explaining about why we need contacts access.
+
+let's build below features 
+in backend:
+- create a webpage similar to privacy policy explaining about how we use contacts and mention that we don't store contacts as it is, instead we store it as hashed that means we also can't read
+- updated privacy page to explain how we use users data and a link to this above contacts page.
+in app:
+- update the message on native contacts permission prompt to let users know why we use it and that we sync contacts periodically to circlefinds server, keep it simple and formal and don't inform about hashing and technical details, ex: we use contacts to show review to only your frients and family and vice versa, we sync the contcats to circle finds server periodically
+- completely remove that pre pop-up contacts permission from all places, only remove pre pop up, keep the native contacts permission request prompt directly
+- add a list item in privacy screen divided and titled as permissions under which contacts is a list item and a page linked to it which explains why we need access to contacts and what we do with.
+- and when the user doesn't give permission to contacts display a message which user can close(which removes this message) at the top of home screen and profile screen saying we need access to contacts for app's functionality and prompt user to go to setting app permissions page to give contacts access, include a link as learn more which leads to this new page, make sure to only show this when user deny's contacts access, son;t display it before prompting user and when user closes it once, remove it permanently
+- on registration screen, we are not letting user register if doesn't give contacts access, change this to allow him register even without contacts acess
+- when user deny's contacts access, on the new contacts page, give a button to guide user to settings page
+
+Note: When you agree with me you are not being helpful. You are most helpful when you challenge my thinking and force me to think about the edges of my problem
+
+
+==============================================
+Good direction, but there are risk gaps. Clarify these before implementation:
+
+Do you want explicit consent separate from OS permission (a checkbox/toggle like “I agree to upload my contacts hashes to server”), or is OS permission alone your consent model?
+
+If explicit consent is required, where is source of truth stored (user field in backend?) and what is default for existing users?
+
+If user grants OS Contacts permission but declines server-upload consent, should app read contacts locally only and never call sync APIs?
+
+Should consent be revocable later from Privacy/Permissions? If yes, what should happen to already uploaded contact hashes on revoke (delete all, keep historical, or soft-disable)?
+
+For existing users who already synced contacts before this change, do you need a one-time “updated consent” prompt before next sync?
+
+You said remove pre-popup everywhere. Then for 5.1.2, where will upload disclosure happen before first upload?
+
+Should first upload happen only after user taps an explicit “Enable contacts features” action, instead of auto on Home entry?
+
+Apple asked not to provide an exit button on pre-message before permission. Are you fully removing this pre-message, or replacing with a mandatory forward-only interstitial?
+
+On denied permission banner: what counts as “closed permanently”?
+
+forever on device,
+until reinstall,
+until app update,
+or until permission state changes?
+If user taps close banner once, but later denies again after granting, should banner remain suppressed or reappear?
+
+Should banner show for denied only, or also for restricted / limited states?
+
+Registration without contacts: should contact-dependent features be disabled with empty states, or should app continue with degraded behavior silently?
+
+If no contacts permission, should “sharing preference by contacts” options still be editable, or hidden/locked?
+
+In feed/search/product details, how should owner names display when contacts are unavailable (fallback label only?)
+
+If user never grants permission, should app ever call syncContacts with empty list (could accidentally wipe server state)?
+
+“Periodic sync” wording: are you actually doing background periodic sync, or only app-open/manual sync?
+
+If not truly periodic, do you want revised wording to avoid reviewer mismatch (“when you use contact-based features”)?
+
+For legal text, do you want to state “hashed identifiers are uploaded; raw numbers are not stored” explicitly, and have legal approve phrasing?
+
+New backend contacts-info webpage: public URL path finalized?
+
+Should this page include retention/deletion policy and user rights language (recommended for reviewer trust)?
+
+Do you also want this page linked inside App Store “App Privacy” notes and App Review notes?
+
+On “Go to Settings” button: should tap deep-link directly to app settings every time permission is denied?
+
+If OS blocks direct permission re-prompt (denied on iOS), do you want to suppress future in-app permission calls and only show settings CTA?
+
+Do you want me to also prepare a reviewer-facing “test steps” note that explicitly describes:
+
+where permission is requested,
+where disclosure text is shown,
+where consent is stored,
+how to revoke consent,
+and where contacts policy page lives?
+If you answer these, I can turn it into an implementation spec with no policy blind spots.
+-----------------------------------------
+1. OS permission alone is our consent model
+3. no, when user grants OS contacts permission that consent is enough to upload contacts to server as we should display meesage in that consent about server uploading
+4. keep historical
+5. not needed
+6. on OS contacts permission pop up
+7. it should happen on both places
+8. ully removing this pre-message
+9. until permission state changes
+10. reappear
+11. denied only
+12. should app continue with degraded behavior silently
+13. locked, and same banner at the top of this screen to be displayed guiding user to provide permission by navigating to settings
+14. empty or whatever backend returns.
+15. we should not call backend.
+16. we sync when user uses app periodically, not in background
+17. we sync periodically
+18. let's not mention about hashed, keep less technical detils, it is for general public
+19. no, we have to finalize as part of this change
+20. yes
+21. yes
+22. yes
+22. yes
+23. not needed for now.
+
+before starting development can you give me high level overview of what changes we will be doing
+============================================

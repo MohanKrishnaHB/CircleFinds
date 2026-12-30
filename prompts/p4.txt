@@ -1,0 +1,7 @@
+from the app in update profile flow, when I select contact share preference as except and select 1 contact it is not taking any effect.
+what is expected behavior:
+- when share preference is other than all contacts
+- then products must be shown to only those contacts for which share is allowed.
+
+I think backed is working fine, only frontend app should call the backend apis to update contacts when contact share preference is updated.
+and also frontend app should keep in sync with backend.

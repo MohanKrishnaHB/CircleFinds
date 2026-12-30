@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="{% static 'app/images/favicon.png' %}?v=3" sizes="48x48">
+  <link rel="icon" href="{% static 'app/images/favicon.svg' %}?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'app/images/apple-touch-icon.png' %}?v=3">
+  <meta name="theme-color" content="#2F6FDE">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircleFinds - Trusted finds from your inner circle</title>
+  <meta name="mitgo-verification" content="d9e437dd-b2b3-4ac4-8315-3da43c87c36f" />
+  <style>
+    :root {
+      --primary: #2F6FDE;
+      --primary-dark: #1F4FA8;
+      --cream: #F5F8FE;
+      --surface: #ffffff;
+      --text: #1B2A45;
+      --muted: #5B6478;
+      --border: #D6E2F8;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+    header {
+      background: linear-gradient(135deg, #F5F8FE, #D6E3FB);
+      padding: 24px 20px 56px;
+    }
+    nav {
+      max-width: 1100px;
+      margin: 0 auto 28px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand img {
+      height: 38px;
+      width: auto;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      margin-left: 16px;
+    }
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-card, .panel {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      min-width: 0;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 3rem;
+      line-height: 1.05;
+    }
+    h2 {
+      color: var(--primary-dark);
+      margin-top: 0;
+    }
+    p { line-height: 1.65; }
+    .store-cta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .store-cta a {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 0.18s ease;
+    }
+    .store-cta a:hover {
+      transform: translateY(-1px);
+    }
+    .store-cta img {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+    .store-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+    .panel ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.7;
+    }
+    footer {
+      padding: 22px 20px 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      h1 { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="/">
+        <img src="{% static 'app/images/circlefinds_logo.svg' %}" alt="CircleFinds logo">
+        <span>CircleFinds</span>
+      </a>
+      <div class="nav-links">
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/child-safety-standards/">Safety</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div class="hero-card">
+        <h1>Genuine reviews, from real friends.</h1>
+        <p>
+          CircleFinds is where you ask your circle for a review before you buy, and
+          give one back for the people who trust you — no strangers, no fake reviews.
+        </p>
+        <div class="store-cta">
+          <a href="https://play.google.com/store/apps/details?id=com.circlefinds.com.app&hl=en_IN" target="_blank" rel="noopener">
+            <img src="{% static 'app/images/btn_google.png' %}" alt="Get it on Google Play">
+          </a>
+          <a href="https://apps.apple.com/in/app/circlefinds/id6759216044" target="_blank" rel="noopener">
+            <img src="{% static 'app/images/btn_apple.svg' %}" alt="Download on the App Store">
+          </a>
+        </div>
+        <p class="store-note">Get CircleFinds and start exploring recommendations from your circle.</p>
+      </div>
+      <div class="panel">
+        <h2>Why people use CircleFinds</h2>
+        <ul>
+          <li>Get genuine reviews from friends who've actually used it</li>
+          <li>Ask your circle for a review when you're not sure what to buy</li>
+          <li>Give a review to help the people who trust you decide</li>
+          <li>No strangers, no fake reviews — just your circle</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="panel">
+        <h2>Genuine reviews</h2>
+        <p>
+          Every review comes from someone in your circle — a friend, not a
+          stranger or a bot.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Ask for a review</h2>
+        <p>
+          Can't decide what to buy? Ask your friends directly and get honest
+          answers from people who've actually used it.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Give a review</h2>
+        <p>
+          Used something worth sharing? Leave a quick review and help the
+          people who trust you decide.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      <a href="/contact/">Contact</a> |
+      <a href="/privacy/">Privacy Policy</a> |
+      <a href="/terms/">Terms & Conditions</a> |
+      <a href="/child-safety-standards/">Child Safety Standards</a>
+    </p>
+    <p>&copy; 2026 CircleFinds. All rights reserved.</p>
+  </footer>
+</body>
+</html>

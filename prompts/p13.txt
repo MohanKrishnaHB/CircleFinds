@@ -1,0 +1,181 @@
+
+I want to build a feature which helps users get review of a product from their friends, I will explain below with what I have come up with so far and your job is to ask me clarifying questions until I tell you to stop.
+Our job together is to explore all of the important edges of this feature. continue to question my assumptions and force me to clarify important points until I tell you we are done.
+
+Here is what I’ve come up with so far:
+Feature name s ask review
+- the idea is when user is looking for a review of a product that means he comes and searches in our app, if we don't show anything that means none of his friends have added review for that product
+- so we consider this search as a ask from that user and show it to his firends(I mean contacts when I say friends) on home screen somewhere between productts reviews list
+
+I am thinking of the data streature of the ask like below
+ask model
+- owner
+- product_title
+- created_at
+- shared_with
+- agreed_to_ask (boolean)
+
+
+review ask flow
+- user searches a product for example "earphone" on our app, we store it as a ask from that user (even if there are some results), we keep agreed_to_ask field false at this point
+- at the bottom of search results or if it's zero results we will show a button as "ask" when clicked on this button we will mark agreed_to_ask as true (display a information button next to or below ask button which opens a modal explaining what this feature does)
+- so after user clicks on ask, show him a successful message saying we have notified your friends for a review of this product, we will notify you once anyone addss review
+- and navigate user to asks screen which we will discuss below
+
+respond to ask flow
+- let's display another menu next to home saying asks
+- in asks page there will be to sections, "asks" and "my asks"
+- in asks section display his friends' asks and a button next to it saying provide review/give review(come us with a better work), when clicked take him to add review screen with product name autopopulated
+
+onboarding flow
+- after registration before add product add a screen (with option to skip) to show asks from friends, saying your friends are looking to get a review of these products similar to asks screen.
+
+
+=======================================
+Good concept — it turns “empty search” into a social action. Here are clarifying questions to pressure-test the design, grounded in how CircleFinds already works (contacts, `shared_with`, search, feed).
+
+---
+
+### Core product definition
+
+1. **What exactly is being “asked for”?**  
+   Is it a **free-text query** (`"earphone"`), a **specific product** (title + link), or both? If someone searches `"earphone"`, what should friends review — anything earphone-related, or one exact item?
+
+2. **If search returns results**, why would the user still tap **Ask**?  
+   You store an ask on every search but only activate on button tap — should the Ask button appear **only when zero results**, or **always** at the bottom?
+
+3. **Creating an ask on every search** (with `agreed_to_ask: false`) — is that intentional?  
+   Could that create lots of unused draft records? Or should we only create the Ask row **when the user taps Ask**?
+
+---
+
+### Matching & discovery
+
+4. **When a friend later adds a product titled “Boat Rockerz 450”**, does that satisfy an ask for `"earphone"`?  
+   Do we need **fuzzy/keyword matching**, or is the ask tied to an **exact `product_title`** string?
+
+5. **Duplicate asks:** User searches `"earphone"` three times and taps Ask twice — **one open ask** (update `created_at`) or **multiple asks**?
+
+6. **Should friends see the asker's name** on the Asks tab and home feed, or is it anonymous (“Someone in your circle is looking for…”)?
+
+---
+
+### Visibility & `shared_with`
+
+7. **`shared_with` on Ask** — same rules as products?  
+   i.e. owner’s `visibility_preference` + per-contact `products_share_allowed`, and only contacts who are on CircleFinds?
+
+8. **If the asker denied contacts access**, can they still **send** asks? Can they **see** friends’ asks?
+
+9. **Can the asker exclude specific contacts** from an ask (like Privacy “except selected”), or is it always “all allowed contacts”?
+
+---
+
+### Respond flow (“Provide review”)
+
+10. **Add review screen pre-fill:** Only `product_title`, or also **link**, **category**, **photo**?  
+    Should the friend **pick a product URL** (Amazon etc.) or just write a text review?
+
+11. **One ask, many responses?**  
+    If 3 friends add reviews, does the ask stay open, close after the first, or show “3 responses”?
+
+12. **Does submitting a review auto-link to the ask** (new field on Product, or M2M `Ask → Product`)?  
+    How does the asker get “notified once anyone adds review” — match by title, explicit `ask_id`, or manual?
+
+---
+
+### Notifications & “we will notify you”
+
+13. **What does “notify” mean in v1?**  
+    Push notification, in-app badge on Asks, email, or **no notification** until they open the app?
+
+14. **Does the asker see responses in “My asks”** with status: `pending` / `answered` / list of products added?
+
+---
+
+### Home screen placement
+
+15. **“Between product reviews on home”** — inline cards mixed in the feed grid, a **horizontal strip** at top, or a **banner**?  
+    How many asks shown? Dismissible per ask?
+
+16. **Priority:** Friend’s product reviews vs friend’s review **asks** — which comes first?
+
+---
+
+### Asks tab UX
+
+17. **“Asks” vs “My asks”** — confirm:
+    - **Asks** = incoming from friends (respond here)
+    - **My asks** = outgoing I created (see status / cancel?)
+
+18. **Can the asker cancel or delete** an open ask? Can friends **ignore/dismiss** without reviewing?
+
+19. **Stale asks** — expire after 7/30 days, or stay forever until answered?
+
+---
+
+### Onboarding screen
+
+20. **After registration, before Add Product** — show friends’ asks with skip.  
+    If **no asks** and **no contacts permission**, skip automatically or show empty state?
+
+21. **Same Asks UI** as the main Asks tab, or a simplified carousel?
+
+---
+
+### Data model edges
+
+22. **`product_title` on Ask** — max length, profanity, empty string blocked?
+
+23. **Do we need `product_link` optional** on Ask so friends know which exact SKU the asker meant?
+
+24. **Rate limits** — max N active asks per user per day to prevent spam?
+
+---
+
+### Assumption to challenge
+
+25. **Biggest assumption:** friends will review **generic searches** (`"earphone"`) without a specific product link.  
+    Is v1 really “ask for recommendations in a category,” not “ask for review of this exact product URL”? That changes UX a lot.
+
+---
+
+Answer whatever you’re sure about — even partial answers help. Say **“done”** when you want to stop questioning and move to a spec or implementation plan.
+--------------------------------------
+1. both, If someone searches "earphone", anything earphone-related.
+2. always at the bottom, even if we show results, if we store it we can get more of his friends to provide review.
+3. yes, create an ask on every search, we will come up with a clean up approach later
+4. yes that satisfies the ask, we will come up with a keyword matching logic later
+5. if it's exact keyword match, let's add another date field to store latest search datetime
+6. if agreed_to_ask is tru show name, else keep it anonymous
+7. let's change this logic a little
+    if user A asked then show this ask to everyone in his contacts
+    let's say user A has contcats of user B and C(sharing off with C)
+    and user B only has contact of user C, 
+    for both user B and C show user A's ask anonymosly dispite of agreed_to_ask value
+8. yes, they can still ask and they can see their frien's asks anonymosly, if a user clicks on ask button at the bottom of search page and if he has denied contacts, then add a pop up asking for contcats explaining how we ask and a button to settings page
+9. all contacts for now
+10. only product_title
+11. show “3 responses”?
+12. M2M, asker is not notified as of now
+13. no notification as of now
+14. yes, show response count on the card and when he clicks open a new page with only those review for that ask
+15. inline cards mixed in the feed grid as a horizontal strip(not only at the top)
+16. Friend’s product reviews
+17. correct
+18. yes, he can delete, yes they can ignore
+19. don't show it on home page if the ask is 30 days older
+20. skip automatically
+21. simplified carousel
+22. no for now
+23. no for now
+24. no for now
+25. ask for what user was searching for, it may be a category, or if user searcged exact product title
+
+=======================================
+
+--------------------------------------
+
+=======================================
+
+--------------------------------------

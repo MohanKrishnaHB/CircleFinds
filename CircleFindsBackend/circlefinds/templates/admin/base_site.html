@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}CircleFinds Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  #header {
+    background: linear-gradient(135deg, #F5F8FE, #D6E3FB);
+    color: #1B2A45;
+  }
+  #branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #branding h1,
+  #branding h1 a:link,
+  #branding h1 a:visited {
+    color: #1B2A45;
+    font-weight: 800;
+  }
+  #branding img {
+    height: 36px;
+    width: auto;
+  }
+  div.breadcrumbs {
+    background: #1F4FA8;
+  }
+  .module h2, .module caption, .inline-group h2 {
+    background: #2F6FDE;
+    color: #fff;
+  }
+  .button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: #2F6FDE;
+    color: #fff;
+  }
+  .button.default, input[type=submit].default, .submit-row input.default {
+    background: #1F4FA8;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="branding">
+  <img src="{% static 'app/images/circlefinds_logo.svg' %}" alt="CircleFinds logo">
+  <h1 id="site-name"><a href="{% url 'admin:index' %}">CircleFinds Admin</a></h1>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block userlinks %}
+<a href="{% url 'admin_console' %}">Admin Console</a> /
+{{ block.super }}
+{% endblock %}

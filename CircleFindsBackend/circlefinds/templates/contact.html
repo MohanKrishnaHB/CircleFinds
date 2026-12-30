@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="{% static 'app/images/favicon.png' %}?v=3" sizes="48x48">
+  <link rel="icon" href="{% static 'app/images/favicon.svg' %}?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'app/images/apple-touch-icon.png' %}?v=3">
+  <meta name="theme-color" content="#2F6FDE">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us - CircleFinds</title>
+  <style>
+    :root {
+      --primary: #2F6FDE;
+      --primary-dark: #1F4FA8;
+      --cream: #F5F8FE;
+      --surface: #ffffff;
+      --text: #1B2A45;
+      --muted: #5B6478;
+      --border: #D6E2F8;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+    header {
+      background: linear-gradient(135deg, #F5F8FE, #D6E3FB);
+      padding: 24px 20px 40px;
+    }
+    nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand img {
+      height: 38px;
+      width: auto;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      margin-left: 16px;
+    }
+    main {
+      max-width: 640px;
+      margin: -20px auto 0;
+      padding: 0 20px 48px;
+    }
+    .panel {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      line-height: 1.1;
+    }
+    p { line-height: 1.65; }
+    .intro { color: var(--muted); margin-top: 0; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 18px 0 6px;
+    }
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+    }
+    button {
+      margin-top: 22px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+    .success {
+      text-align: center;
+    }
+    .success h1 { color: var(--primary-dark); }
+    footer {
+      padding: 22px 20px 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="/">
+        <img src="{% static 'app/images/circlefinds_logo.svg' %}" alt="CircleFinds logo">
+        <span>CircleFinds</span>
+      </a>
+      <div class="nav-links">
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/child-safety-standards/">Safety</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel">
+      {% if sent %}
+        <div class="success">
+          <h1>Message sent</h1>
+          <p>Thanks for reaching out — we'll get back to you soon.</p>
+        </div>
+      {% else %}
+        <h1>Contact Us</h1>
+        <p class="intro">Have a question, feedback, or found a bug? We'd love to hear from you.</p>
+        <form method="post">
+          {% csrf_token %}
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required></textarea>
+
+          <button type="submit">Send Message</button>
+        </form>
+      {% endif %}
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      <a href="/privacy/">Privacy Policy</a> |
+      <a href="/terms/">Terms & Conditions</a> |
+      <a href="/child-safety-standards/">Child Safety Standards</a>
+    </p>
+    <p>&copy; 2026 CircleFinds. All rights reserved.</p>
+  </footer>
+</body>
+</html>

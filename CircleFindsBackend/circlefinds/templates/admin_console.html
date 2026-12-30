@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Console - CircleFinds</title>
+  <style>
+    :root {
+      --primary: #2F6FDE;
+      --primary-dark: #1F4FA8;
+      --cream: #F5F8FE;
+      --surface: #ffffff;
+      --text: #1B2A45;
+      --muted: #5B6478;
+      --border: #D6E2F8;
+      --live: #1E8E3E;
+      --paused: #C5221F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, #F5F8FE, #D6E3FB);
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 4px 0 0; opacity: 0.75; font-size: 0.9rem; }
+    .header-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-nav a, .header-nav button {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .header-nav a:hover, .header-nav button:hover { background: #ffffff; }
+    .header-nav form { margin: 0; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card h2 {
+      margin: 0;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      background: #EEF3FD;
+      border-bottom: 1px solid var(--border);
+    }
+    .card .note { margin: 0; padding: 10px 18px 0; color: var(--muted); font-size: 0.85rem; }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      font-weight: 600;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+    .status.live .dot { background: var(--live); }
+    .status.paused .dot { background: var(--paused); }
+    .status.paused { color: var(--paused); }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 18px;
+      border-top: 1px solid #EEF3FD;
+    }
+    .row:first-of-type { border-top: none; }
+    .row label { font-weight: 600; font-size: 0.92rem; }
+    .row .help { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; margin-top: 2px; }
+    .row input[type=number] {
+      width: 90px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      text-align: right;
+    }
+    .row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .errorlist { color: var(--paused); margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.8rem; }
+    .actions {
+      position: sticky;
+      bottom: 0;
+      padding: 12px 0;
+      background: linear-gradient(transparent, var(--cream) 30%);
+      text-align: right;
+    }
+    button.primary {
+      font: inherit;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    .message {
+      background: #E6F4EA;
+      border: 1px solid #B7E1C1;
+      color: #135C29;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .stat { padding: 14px 18px; border-right: 1px solid #EEF3FD; }
+    .stat b { display: block; font-size: 1.4rem; }
+    .stat span { color: var(--muted); font-size: 0.8rem; }
+    .test-form { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 18px; }
+    .test-form input {
+      flex: 1 1 180px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 8px 14px; font-size: 0.85rem; border-top: 1px solid #EEF3FD; }
+    th { color: var(--primary-dark); }
+    td.muted { color: var(--muted); }
+    .table-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Admin Console</h1>
+      <p>Signed in as {{ request.user.username }}</p>
+    </div>
+    <div class="header-nav">
+      <a href="{% url 'customer_retention_dashboard' %}">Retention</a>
+      <a href="{% url 'admin:index' %}">Django Admin</a>
+      <form method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+  <main>
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+    <div class="card">
+      {% if config.push_enabled %}
+      <div class="status live"><span class="dot"></span>
+        Push notifications are live
+        {% if not config.push_tier1_enabled or not config.push_tier2_enabled or not config.push_tier3_enabled %}
+          (some tiers paused){% endif %}
+      </div>
+      {% else %}
+      <div class="status paused"><span class="dot"></span>All push notifications are paused</div>
+      {% endif %}
+      <div class="stats">
+        <div class="stat"><b>{{ stats.sent_24h }}</b><span>pushes sent, last 24 h</span></div>
+        <div class="stat"><b>{{ stats.opened_24h }}</b><span>opened, last 24 h</span></div>
+        <div class="stat"><b>{{ stats.pending }}</b><span>waiting to send</span></div>
+        <div class="stat"><b>{{ stats.users_with_devices }}</b><span>users with pushes on ({{ stats.devices }} devices)</span></div>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for section in sections %}
+      <div class="card">
+        <h2>{{ section.title }}</h2>
+        {% if section.note %}<p class="note">{{ section.note }}</p>{% endif %}
+        {% for field in section.fields %}
+        <div class="row">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }}
+            {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </label>
+          {{ field }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <div class="actions"><button type="submit" class="primary">Save settings</button></div>
+    </form>
+
+    <div class="card">
+      <h2>Send a test push</h2>
+      <p class="note">Goes straight to the user's devices, ignoring pauses, quiet hours and caps.</p>
+      <form method="post" class="test-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="test_push" />
+        <input name="user_name" placeholder="Username" required />
+        <input name="body" placeholder="Message (optional)" />
+        <button type="submit" class="primary">Send</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Recent pushes</h2>
+      {% if by_kind %}
+      <p class="note">Last 24 h: {% for k in by_kind %}{{ k.kind }} {{ k.count }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+      {% endif %}
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Sent</th><th>User</th><th>Kind</th><th>Text</th><th>Opened</th></tr></thead>
+          <tbody>
+            {% for log in recent %}
+            <tr>
+              <td>{{ log.sent_at|date:"M j, H:i" }}</td>
+              <td>{{ log.user.user_name }}</td>
+              <td>{{ log.kind }}</td>
+              <td>{{ log.body }}</td>
+              <td {% if not log.opened_at %}class="muted"{% endif %}>{{ log.opened_at|date:"M j, H:i"|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="muted">No pushes sent yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

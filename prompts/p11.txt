@@ -1,0 +1,31 @@
+Below are some of the changes/bug fixes I need.
+
+Flow 1:
+- User logs in for the first time so he is taken into registration page
+- on registration page entry if user denys contacts access only then I should see "Allow contacts access" button
+- and the button should lead to setting page of circlefinds app to grant access from settings app
+- add a message below saying allow access from setting to the message "Contact-based sharing preferences are locked until contacts access is granted."
+
+Flow 2:
+- User logs in for the first time so he is taken into registration page
+- and flow 1 details are present and even after that user didn't provide access
+- then when he lands on home page after adding project as part of onboading
+- on home page display the contacts permission banner 
+- same goes for profile and privacy page, display it
+- if user closes that banner in any of the screens don't show it in any of the screen again
+
+Flow 3:
+- if an existing user logs in he is take into hope page
+- on home page entry if user denys contacts access display that contacts permission banner
+- same functionality as flow 2
+
+
+==============================
+
+I see couple of issues:
+1. when I land on registration page and deny contacts permission the allow contcats button still remains disabled, I think we need to reload/rebuild the page after any descision on contacts access prompt
+2. as you said flow 2 and 3 are already present, I think that flag we set for showing banner needs to rest at installation of the app
+
+===============================
+let's only keep that banner in home page, let's remove it from profile and provacy screen
+in privacy screen if user has not given access to contacts display a button similar to registration page

@@ -1,0 +1,246 @@
+I have user operations like below
+`
+
+class UserSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'user_id',
+            'country_code',
+            'phone_number',
+            'user_name',
+            'first_name',
+            'last_name',
+            'gender',
+            'date_of_birth',
+            'profile_photo',
+            'visibility_preference',
+            'created_at',
+        ]
+        read_only_fields = ['created_at', 'id']
+
+    def validate_user_name(self, value):
+        """Ensure username is unique (case-insensitive)."""
+        user_id = self.instance.user_id if self.instance else None
+        qs = User.objects.filter(user_name__iexact=value)
+        if user_id:
+            qs = qs.exclude(user_id=user_id)
+        if qs.exists():
+            raise serializers.ValidationError("This username is already taken.")
+        return value
+
+    def validate_visibility_preference(self, value):
+        """Optional: enforce limited choices for visibility preference."""
+        allowed_values = ['my_contacts', 'except_contacts', 'public']
+        if value not in allowed_values:
+            raise serializers.ValidationError(
+                f"Invalid visibility preference. Must be one of: {', '.join(allowed_values)}"
+            )
+        return value
+    def validate_gender(self, value):
+        """Optional: enforce limited choices for visibility preference."""
+        allowed_values = ['M', 'F', 'O']
+        if value not in allowed_values:
+            raise serializers.ValidationError(
+                f"Invalid gender. Must be one of: {', '.join(allowed_values)}"
+            )
+        return value
+
+@csrf_exempt
+@firebase_auth_required
+def register_user(request, user_info=None):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    try:
+        data = json.loads(request.body.decode('utf-8'))
+    except json.JSONDecodeError:
+        return HttpResponseBadRequest(json.dumps({'error': 'Invalid JSON'}), content_type='application/json')
+
+    phone_number = user_info.get('phone_number')
+    user_id = user_info.get('user_id')
+    if not (phone_number and user_id):
+        return HttpResponseBadRequest(json.dumps({'error': 'Unauthorized'}), content_type='application/json', status=401)
+
+    # Build payload for serializer using trusted values from user_info
+    payload = {
+        'country_code': data.get('country_code', ''),
+        'phone_number': phone_number,
+        'user_id': user_id,
+        'user_name': data.get('user_name'),
+        'first_name': data.get('first_name', ''),
+        'last_name': data.get('last_name', ''),
+        'profile_photo': data.get('profile_photo', ''),
+        'visibility_preference': data.get('visibility_preference', 'my_contacts'),
+        'gender': data.get('gender',''),
+        'date_of_birth': data.get('date_of_birth', None),
+    }
+
+    # Use serializer to validate and create the user
+    try:
+        serializer = UserSerializer(data=payload)
+        if not serializer.is_valid():
+            return HttpResponseBadRequest(json.dumps({'errors': serializer.errors}), content_type='application/json')
+
+    except Exception:
+        return HttpResponseBadRequest(json.dumps({'error': 'UserSerializer not available'}), content_type='application/json')
+    
+    user = serializer.save()
+    return JsonResponse({'message': 'User Created Successfully', 'user_id': getattr(user, 'user_id', None)}, status=201)
+
+@csrf_exempt
+@firebase_user_required
+def user_operations(request, user_info=None, user_obj=None):
+    """
+    Handles R (GET), U (PUT), and D (DELETE) operations for the logged-in user.
+    - GET: Returns user details
+    - PUT: Updates user details
+    - DELETE: Deletes the user account
+    """
+    
+    user = user_obj
+    # -----------------------------------------------------------
+    # 📘 READ (GET)
+    # -----------------------------------------------------------
+    if request.method == 'GET':
+        user_data = {
+            'user_id': user.user_id,
+            'user_name': user.user_name,
+            'phone_number': user.phone_number,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'country_code': user.country_code,
+            'profile_photo': user.profile_photo,
+            'visibility_preference': user.visibility_preference,
+            'gender': user.gender,
+            'date_of_birth': user.date_of_birth.isoformat() if user.date_of_birth else None
+        }
+        return JsonResponse(user_data, status=200)
+
+    # -----------------------------------------------------------
+    # ✏️ UPDATE (PUT)
+    # -----------------------------------------------------------
+    elif request.method == 'PUT':
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+        except json.JSONDecodeError:
+            return HttpResponseBadRequest(
+                json.dumps({'error': 'Invalid JSON body'}),
+                content_type='application/json'
+            )
+        
+        # Build payload from existing user data and update with new data
+        payload = {
+            'user_id': user.user_id,  # Required field that shouldn't change
+            'phone_number': user.phone_number,  # Required field that shouldn't change
+            'first_name': data.get('first_name', user.first_name),
+            'last_name': data.get('last_name', user.last_name),
+            'user_name': data.get('user_name', user.user_name),
+            'country_code': data.get('country_code', user.country_code),
+            'profile_photo': data.get('profile_photo', user.profile_photo),
+            'visibility_preference': data.get('visibility_preference', user.visibility_preference),
+            'gender': data.get('gender', user.gender),
+            'date_of_birth': data.get('date_of_birth', user.date_of_birth),
+        }
+
+        # Use serializer to validate and update
+        serializer = UserSerializer(user, data=payload, partial=True)
+        if not serializer.is_valid():
+            return HttpResponseBadRequest(
+            json.dumps({'errors': serializer.errors}),
+            content_type='application/json'
+            )
+            
+        serializer.save()
+
+        return JsonResponse({'message': 'User updated successfully'}, status=200)
+
+    # -----------------------------------------------------------
+    # ❌ DELETE (DELETE)
+    # -----------------------------------------------------------
+    elif request.method == 'DELETE':
+        user.delete()
+        return JsonResponse({'message': 'User deleted successfully'}, status=200)
+
+    # -----------------------------------------------------------
+    # 🚫 INVALID METHOD
+    # -----------------------------------------------------------
+    else:
+        return HttpResponseNotAllowed(['GET', 'PUT', 'DELETE'])
+`
+
+I have models like below
+`
+class User(models.Model):
+    GENDER_CHOICES = [
+        ('M', 'Male'),
+        ('F', 'Female'),
+        ('O', 'Other'),
+    ]
+    
+    # We store a minimal profile - authentication & identity comes from Firebase
+    country_code = models.CharField(max_length=8)
+    phone_number = models.CharField(max_length=15, unique=True)
+    user_id = models.CharField(max_length=255, unique=True)
+    user_name = models.CharField(max_length=64, unique=True)
+    first_name = models.CharField(max_length=64, blank=True)
+    last_name = models.CharField(max_length=64, blank=True)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, blank=True, null=True)
+    date_of_birth = models.DateField(blank=True, null=True)
+    profile_photo = models.TextField(blank=True)  # base64 or URL
+    visibility_preference = models.CharField(max_length=32, default='my_contacts')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user_name} ({self.country_code}{self.phone_number})"
+
+class Contact(models.Model):
+    owner = models.ForeignKey(User, related_name='contacts', on_delete=models.CASCADE)
+    phone_number = models.CharField(max_length=20)
+    name = models.CharField(max_length=128, blank=True)
+    products_share_allowed = models.BooleanField(default=True)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('owner', 'phone_number')
+
+class Product(models.Model):
+    owner = models.ForeignKey(User, related_name='products', on_delete=models.CASCADE)
+    product_title = models.CharField(max_length=256)
+    product_link = models.URLField(max_length=2000, blank=True)
+    product_photo = models.TextField(blank=True)  # base64 or URL
+    created_at = models.DateTimeField(auto_now_add=True)
+`
+
+I have a create contacts view like below 
+`
+@csrf_exempt
+@firebase_user_required
+def create_contacts(request, user_info=None, user_obj=None):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    data = json.loads(request.body.decode('utf-8'))
+    contacts = data.get('contacts', [])
+    created = 0
+    for c in contacts:
+        phone = c.get('phone_number')
+        name = c.get('name')
+        allowed = c.get('products_share_allowed', True)
+        obj, _ = Contact.objects.update_or_create(owner=user_obj, phone_number=phone, defaults={'name': name or '', 'products_share_allowed': allowed})
+        created += 1
+    return JsonResponse({'message': 'Contacts Saved Successfully'}, status=201)
+`
+
+create viewes to do crud operations on contacts and products models similar to user operations above according to below endpoints.
+
+GET: /contacts/ - List all contacts for the logged-in user with pagination and filters support.
+POST: /contacts/ - Create a new contact for the logged-in user.
+GET: /contacts/<contact_id>/ - Retrieve details of a specific contact.
+PUT: /contacts/<contact_id>/ - Update details of a specific contact.
+DELETE: /contacts/<contact_id>/ - Delete a specific contact.
+GET: /products/ - List all products for the logged-in user with pagination and filters support.
+POST: /products/ - Create a new product for the logged-in user.
+GET: /products/<product_id>/ - Retrieve details of a specific product.
+PUT: /products/<product_id>/ - Update details of a specific product.
+DELETE: /products/<product_id>/ - Delete a specific product.

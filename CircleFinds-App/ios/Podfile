@@ -1,0 +1,73 @@
+# Uncomment this line to define a global platform for your project
+# platform :ios, '15.0'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+# The Share Extension target isn't part of Flutter's own build (it's a plain
+# Xcode target created via File > New > Target). It deliberately has NO pods —
+# receive_sharing_intent's Classes/ folder compiles Runner's Flutter plugin
+# registrant (SwiftReceiveSharingIntentPlugin.swift, which imports Flutter and
+# calls addApplicationDelegate) into the same unit as the one file the
+# extension actually needs, and the extension has no legitimate access to the
+# Flutter framework at all (it doesn't run the Flutter engine). Rather than
+# link the pod here, `ios/Share Extension/ShareViewController.swift` is a
+# self-contained rewrite that talks to the same App Group UserDefaults
+# key/JSON shape the pod's Dart-facing code (running unmodified inside
+# Runner) already reads — so this target needs to exist in the Podfile only
+# so CocoaPods keeps managing its (now essentially empty) Pods integration.
+target 'Share Extension' do
+  platform :ios, '15.0'
+  # Must match Runner's use_frameworks! — CocoaPods requires host/embedded
+  # targets to agree on this even when the embedded target has no pods.
+  use_frameworks!
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      # permission_handler strips every permission's native code on iOS by
+      # default — each one has to be explicitly turned on here, or its
+      # request just no-ops without ever showing the OS prompt. Only the two
+      # this app actually asks for: Permission.contacts (this feature) and
+      # Permission.notification (home_page.dart, at startup).
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_CONTACTS=1'
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_NOTIFICATIONS=1'
+    end
+  end
+end

@@ -1,0 +1,1 @@
+in the app I am seeing the form for adding product and editing product look different, can you update edit product screen form to look like add product screen

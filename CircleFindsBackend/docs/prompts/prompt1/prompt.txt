@@ -1,0 +1,335 @@
+I am building an app whose purpose is to share details(link and name) of products you buy and use with your friends and family.
+As it is for friends and family I want the app to feel like whatsapp.
+
+I have choosen flutterflow as frontend, Django as backend with firebase for database, authentication and user management.
+
+I have come up with below APIs which I think are required for this app.
+
+1. get otp
+    This will be done in flutterflow with firebase, below is an API for the same if needed
+
+    Which takes phone number and send's otp to users phone number
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/otp/' \
+    --header 'Content-Type: application/json' \
+    --data '{
+        "country_code": "+91",
+        "phone_number": "1234567890"
+    }'
+
+    Operation:
+    calls firebase APIs for otp
+
+    Output: 200
+    {
+        "message": "OTP Sent Successfully"
+    }
+
+2. verify otp
+    This will be done in flutterflow with firebase, below is an API for the same if needed
+
+    which takes otp and phone number and sends back token which contains user's identity which I can extract back (like users phone number)
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/verify-otp/' \
+    --header 'Content-Type: application/json' \
+    --data '{
+        "country_code": "+91",
+        "phone_number": "1234567890"
+        "otp": "1234"
+    }'
+
+    Operation:
+    calls firebase OTP verify API
+    creates token
+
+    Output: 200
+    {
+        "access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU",
+        "refresh_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImNvbGRfc3R1ZmYiOiLimIMiLCJleHAiOjIzNDU2NywianRpIjoiZGUxMmY0ZTY3MDY4NDI3ODg5ZjE1YWMyNzcwZGEwNTEifQ.aEoAYkSJjoWH1boshQAaTkf8G3yn0kapko6HFRt7Rh4"
+    }
+
+3. register
+    This will be done in flutterflow with firebase, below is an API for the same if needed
+    
+    Which takes phone number, username(can be used to frame user url like fff.com/mkbhd), first name, last name and profile photo and creates a user record
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/user/register/' \
+    --header 'Content-Type: application/json' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU' \
+    --data '{
+        "country_code": "+91",
+        "phone_number": "1234567890",
+        "user_name": "mkrishna",
+        "first_name": "Mohan",
+        "last_name": "krishna",
+        "profile_photo": "image base 64 string",
+        "visibility_preference": "my_contacts"
+    }'
+
+    Operation:
+    Verify phone number given and token matches and proceed
+    creates user record
+
+    Output: 201
+    {
+        "message": "User Created Successfully"
+    }
+
+4. update user preference
+    Takes profile visibility(public, My contacts, My contacts except, Nobody)
+
+    Input:
+    curl --location --request PUT 'http://127.0.0.1:8000/api/user/' \
+    --header 'Content-Type: application/json' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU' \
+    --data '{
+        "visibility_preference": "my_contacts"
+    }'
+
+    Operation:
+    Update user visibility preference
+
+    Output: 200
+    {
+        "message": "Preference Updated Successfully"
+    }
+
+5. create user contacts
+    Takes array of phonenumber, name and is profile visible and creates contacts records for that user
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/contacts/' \
+    --header 'Content-Type: application/json' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU' \
+    --data '{
+        "contacts": [
+            {
+                "phone_number": "+9178676576545",
+                "name": "Friend 1",
+                "products_share_allowed": true
+            },
+            {
+                "phone_number": "+9178676576545",
+                "name": "Friend 2",
+                "products_share_allowed": true
+            },
+            {
+                "phone_number": "+9178676576545",
+                "name": "Friend 3",
+                "products_share_allowed": true
+            },
+            {
+                "phone_number": "+9178676576545",
+                "name": "Friend 4",
+                "products_share_allowed": false
+            }
+
+        ]
+    }'
+
+    Operation:
+    Store these contacts under this user
+    
+    Output: 201
+    {
+        "message": "Contacts Saved Successfully"
+    }
+
+6. create, read, update and delete my product
+    product record fields: user id, product url, product title and product photo
+
+    Create:
+        Input:
+        curl --location 'http://127.0.0.1:8000/api/products/' \
+        --header 'Content-Type: application/json' \
+        --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU' \
+        --data '{
+            "product_title": "CCTV Camera",
+            "product_link": "https://amzn.in/d/47Uv84N",
+            "product_photo": "base 64 string of photo"
+        }'
+
+        Operation:
+        Save the product for this user
+
+        Output: 201
+        {
+            "product_id": "123abc",
+            "message": "Product Saved Successfully"
+        }
+    
+    Update:
+        Input:
+        curl --location --request PUT 'http://127.0.0.1:8000/api/products/123abc/' \
+        --header 'Content-Type: application/json' \
+        --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU' \
+        --data '{
+            "product_link": "https://amzn.in/d/47Vv84A",
+            "product_photo": "base 64 string of photo"
+        }'
+
+        Operation:
+        Verify the product belongs to this user
+        Update the product
+
+        Output: 200
+        {
+            "message": "Product Updated Successfully"
+        }
+    
+    Delete:
+        Input:
+        curl --location --request DELETE 'http://127.0.0.1:8000/api/products/123abc/' \
+        --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+
+        Operation:
+        Verify the product belongs to this user
+        Delete the product
+
+        Output:
+        {
+            "message": "Product Deleted Successfully"
+        }
+    
+    Read:
+        Input:
+        Delete:
+        Input:
+        curl --location 'http://127.0.0.1:8000/api/products/123abc/' \
+        --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+        
+        Operation:
+        Verify the product belongs to this user or if it belongs to his contact which has shared visibility with the current user
+        Get the product
+
+        Output:
+        {
+            "product_title": "CCTV Camera",
+            "product_link": "https://amzn.in/d/47Uv84N",
+            "product_photo": "base 64 string of photo"
+        }
+
+    List:
+        Input:
+        Delete:
+        Input:
+        curl --location 'http://127.0.0.1:8000/api/products/?page_number=1&page_size=1' \
+        --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+        
+        Operation:
+        List this user's products with pagination support, filter support and sorting support
+
+        Output:
+        {
+            "control_data": {
+                "page_size": 1,
+                "current_page": 1,
+                "max_page": 10
+            },
+            "products": [
+                {
+                "product_title": "CCTV Camera",
+                "product_link": "https://amzn.in/d/47Uv84N",
+                "product_photo": "base 64 string of photo"
+                }
+            ]
+        }
+    
+7. Search Product
+    Takes keyword and returns with products matching keyword only owned by users's contacts
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/search/?q=camera' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+
+    Operation:
+    List this products matching keyword which are owned by users contacts with pagination support, filter support and sorting support
+
+    Output:
+    {
+        "control_data": {
+            "page_size": 1,
+            "current_page": 1,
+            "max_page": 10
+        },
+        "products": [
+            {
+                "product_title": "CCTV Camera",
+                "product_link": "https://amzn.in/d/47Uv84N",
+                "product_photo": "base 64 string of photo"
+                "contact_name": "Mohan",
+                "contact_phone_number": "+919066528665",
+                "profile_link": "http://127.0.0.1:8000/mkrishna"
+            }
+        ]
+    }
+    
+9. Feed
+    returns with users's contacts product with sorting support
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/feed/' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+
+    Operation:
+    List this products which are owned by users contacts with pagination support, filter support and sorting support default sorting order by latest product addition
+
+    Output:
+    {
+        "control_data": {
+            "page_size": 1,
+            "current_page": 1,
+            "max_page": 10
+        },
+        "products": [
+            {
+                "product_title": "CCTV Camera",
+                "product_link": "https://amzn.in/d/47Uv84N",
+                "product_photo": "base 64 string of photo",
+                "contact_name": "Mohan",
+                "contact_phone_number": "+919066528665",
+                "profile_link": "http://127.0.0.1:8000/mkrishna"
+            }
+        ]
+    }
+    
+10 profile
+    Takes user id and returns user's name, phone number, profile photo and his products only if this user is a contact of requestor
+
+    Input:
+    curl --location 'http://127.0.0.1:8000/api/users/mkrishna/' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX3BrIjoxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiY29sZF9zdHVmZiI6IuKYgyIsImV4cCI6MTIzNDU2LCJqdGkiOiJmZDJmOWQ1ZTFhN2M0MmU4OTQ5MzVlMzYyYmNhOGJjYSJ9.NHlztMGER7UADHZJlxNG0WSi22a2KaYSfd1S-AuT7lU'
+    
+    Operation:
+    verify whether requested profile is a contact of authenticated user and whether products sharing is enabled by profile owner with this contact
+    List this products which are owned by requested profile with pagination support, filter support and sorting support default sorting order by latest product addition
+
+    Output:
+    {
+        "control_data": {
+            "page_size": 1,
+            "current_page": 1,
+            "max_page": 10
+        },
+        "contact": {
+            "contact_name": "Mohan",
+            "contact_phone_number": "+919066528665",
+            "profile_link": "http://127.0.0.1:8000/mkrishna"
+        }
+        "products": [
+            {
+                "product_title": "CCTV Camera",
+                "product_link": "https://amzn.in/d/47Uv84N",
+                "product_photo": "base 64 string of photo"
+            }
+        ]
+    }
+
+I already have firestore database setup with Users collection configured for flutterflow authentication
+
+help me create django project for this along with firebase setup
+
+Note: for now keep all models as part of one app and I don't want to go for viewsets for now

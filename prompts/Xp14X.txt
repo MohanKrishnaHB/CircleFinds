@@ -1,0 +1,168 @@
+I want change my apps approach for connecting people from being contacts based like whatsapp to following based like instagram.
+analyze the current app structure and come with an approach to implement follow based connection.
+
+let's keep the onboarding flow as is and in registration page let's ask for first name, last name and remove contacts permission.
+in next page ask user to choose a username.
+after that page show a page with list of users (come up with a simple listing for now, we will build a user recomendation engine later) the current user wants to follow.
+the following and all works similar to instagram, if users account is private he will be asked to accept if not directly follow and those products are shown on feed.
+in registration page give an option to choose account settings as private or public similar to instagram.
+
+ask me clarifying questions about this feature until I tell you to stop.
+Our job together is to explore all of the important edges of this feature. continue to question my assumptions and force me to clarify important points until I tell you we are done.
+
+=======================================
+Here’s a concise picture of **today** vs **what you’re proposing**, then clarifying questions.
+
+## Current model (contacts-based)
+
+| Piece | How it works today |
+|--------|---------------------|
+| **Connection** | Device contacts → hashed phones → `Contact` rows linked to CircleFinds users |
+| **Who sees products** | Intersection of your contact allow-list + owner’s `Product.shared_with` cache (`healper.py`) |
+| **Privacy** | `visibility_preference`: all contacts / except some / everyone — per-contact flags |
+| **Feed** | Products from allowed contacts only |
+| **Identity** | `user_name` auto-generated (`phoneHash + uid`); display name from `first_name` |
+
+## Proposed model (follow-based)
+
+| Piece | Direction you described |
+|--------|-------------------------|
+| **Connection** | Follow / follow request (public = instant, private = approve) |
+| **Feed** | Products from people you follow (and who’ve accepted you if private) |
+| **Onboarding** | Name → username → follow suggestions → public/private account |
+| **Contacts** | Removed from registration |
+
+---
+
+# Clarifying questions — Round 1
+
+### Registration & onboarding flow
+
+1. **Three screens after OTP?** Confirm order:
+   - Screen A: first name + last name + public/private toggle (+ optional photo?)
+   - Screen B: choose **username** (user-picked, not auto `phoneHash+uid`?)
+   - Screen C: follow suggestions list  
+   Is **Add Product onboarding** still after that, with “Add later”?
+
+2. **Username rules:** min length, allowed characters (`a-z`, `0-9`, `_`?), uniqueness check live as they type? Can they change username later?
+
+3. **Public/private on registration:** Is this **account privacy** (who can follow you), separate from **who sees your products**? On Instagram, private account = approve followers, and followers see posts. Same here — **all products visible to approved followers only**?
+
+4. **Skip follow suggestions?** Can user skip Screen C and follow nobody, then land on an empty home feed?
+
+---
+
+### Follow mechanics (Instagram parity)
+
+5. **Follow request states:** `pending` / `accepted` / `rejected` — do you want **reject** explicitly, or only accept/ignore?
+
+6. **Unfollow:** Either side can unfollow anytime? If I unfollow a private account, must I re-request to follow again?
+
+7. **Private account + pending request:** Can the requester see anything (profile photo, name) or only username?
+
+8. **Mutual follows:** Does mutuality matter for anything (e.g. DMs later), or purely one-directional like Instagram?
+
+9. **Block:** Do you need block in v1, or defer?
+
+---
+
+### Feed & products
+
+10. **Feed contents:** Only products from **people I follow** (accepted if private)? Or also **my own** products?
+
+11. **Product visibility per post:** Instagram has no per-post audience today in your app — confirm **no** per-product privacy (all products inherit account public/private)?
+
+12. **Search:** Today there’s product search. Do you also want **user search** (find people to follow) in v1?
+
+13. **Feed ordering:** Still `created_at` desc? Any boost for “people you just followed”?
+
+---
+
+### User discovery (suggestion list — “simple for now”)
+
+14. **What populates the initial list** before a recommendation engine?
+    - All users?
+    - Users with most products?
+    - Random sample?
+    - Users who registered recently?
+    - “People you may know” placeholder (empty until engine exists)?
+
+15. **Minimum info on suggestion row:** photo, display name, username, follower count, “Follow” button — what’s required for v1?
+
+16. **Pagination:** How many users on that screen — 20? Infinite scroll?
+
+---
+
+### Existing users & migration
+
+17. **Current live users** are on contacts model. On app update:
+    - **Hard cutover** (contacts removed; they start with empty feed until they follow)?
+    - **Migrate** contact relationships → auto-follows?
+    - **Grace period** (both systems temporarily)?
+
+18. **Existing `visibility_preference` + contacts data:** Delete, archive, or keep in DB unused?
+
+19. **`Product.shared_with` M2M cache:** Rebuild logic around followers instead of contacts, or remove cache and compute feed at query time?
+
+---
+
+### Backend & data model
+
+20. **New models** — confirm something like:
+    - `Follow(follower, following, status, created_at)`
+    - `User.is_private` (or `account_type`)  
+    Replace `Contact` entirely, or keep for legacy?
+
+21. **Phone number:** Still auth via phone only; phone never shown publicly?
+
+22. **Profile URLs:** Keep `/users/{user_name}/` for web? Human-readable usernames become important.
+
+---
+
+### UI removal / replacement
+
+23. **Remove entirely from app:** contacts permission banner, privacy contact picker, contact sync, `ContactsPermissionInfoPage`?
+
+24. **Privacy screen** becomes: account public/private toggle + pending follow requests inbox + followers/following lists?
+
+25. **Feed cards:** Today shows contact-resolved name. Show **@username** or **display name**?
+
+---
+
+### Assumption to challenge
+
+26. **Biggest risk:** Moving from “people in my phone book” to “people I choose to follow” may **shrink the feed** for new users with zero follows. Instagram solves this with heavy discovery. Your v1 list is “simple” — is an **empty feed + follow prompts** acceptable until the recommendation engine exists?
+
+27. **Contacts were a growth loop** (auto-link when someone joins). Follow model needs **discovery**. Is the suggestion screen on registration enough, or do you want a persistent “Discover people” tab?
+
+---
+
+Answer what you can — even partial answers help. Say **“done”** when you want a written implementation approach (models, API, screens, migration plan).
+--------------------------------------
+1. yes for all 3 screens
+2. allow - a-z, 0-9, -(hyphen), _(underscore)  , yes, live uniqueness check, yes they can change later.
+3. it's who sees your products, yes, all products visible to approved followers only
+4. yes, they can
+5. let's keep pending / accepted / rejected
+6. yes, you can unfloow anytime, yes, you must re-request again
+7. he can see all 3
+8. one-direction like instagram
+9. defer
+10. also my own products
+11. no per-product privacy
+12. yes, and also we need a page for each user, like profile page
+13. yes, build a small feed generation engine, we can enchance it later
+14. All users
+15. photo, display name, username, follower count, “Follow” button 
+16. 20 is fine
+17. Hard cutover
+18. I don't have any users as of now, so, delete all data and remodel as needed
+19. yes, Rebuild logic around followers
+20. follow looks good, Replace Contact entirely
+=======================================
+
+--------------------------------------
+
+=======================================
+
+--------------------------------------

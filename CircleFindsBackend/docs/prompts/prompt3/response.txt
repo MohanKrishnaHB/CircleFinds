@@ -1,0 +1,259 @@
+Perfect 👍 — since your existing user_operations view already defines a clean CRUD pattern, we’ll mirror that for both Contacts and Products. Below are the full Django views implementing the requested endpoints, all protected by your existing @firebase_user_required decorator.
+
+✅ views.py (add these below your existing user views)
+from django.core.paginator import Paginator
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse, HttpResponseNotAllowed, HttpResponseBadRequest
+import json
+from .models import Contact, Product
+
+# -----------------------------------------------------------
+# CONTACTS CRUD
+# -----------------------------------------------------------
+
+@csrf_exempt
+@firebase_user_required
+def contacts_view(request, user_info=None, user_obj=None, contact_id=None):
+    """
+    Handles:
+    - GET /contacts/ → List all contacts (with pagination + optional filters)
+    - POST /contacts/ → Create a contact
+    - GET /contacts/<id>/ → Retrieve a single contact
+    - PUT /contacts/<id>/ → Update a contact
+    - DELETE /contacts/<id>/ → Delete a contact
+    """
+    user = user_obj
+
+    # -------------------- LIST ALL CONTACTS --------------------
+    if request.method == 'GET' and contact_id is None:
+        search = request.GET.get('search', '')
+        page = int(request.GET.get('page', 1))
+        per_page = int(request.GET.get('per_page', 20))
+
+        qs = Contact.objects.filter(owner=user)
+        if search:
+            qs = qs.filter(name__icontains=search)
+
+        paginator = Paginator(qs.order_by('-added_at'), per_page)
+        contacts_page = paginator.get_page(page)
+
+        data = [
+            {
+                'id': c.id,
+                'phone_number': c.phone_number,
+                'name': c.name,
+                'products_share_allowed': c.products_share_allowed,
+                'added_at': c.added_at.isoformat(),
+            }
+            for c in contacts_page
+        ]
+
+        return JsonResponse({
+            'contacts': data,
+            'page': page,
+            'total_pages': paginator.num_pages,
+            'total_contacts': paginator.count
+        }, status=200)
+
+    # -------------------- CREATE CONTACT --------------------
+    elif request.method == 'POST' and contact_id is None:
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+        except json.JSONDecodeError:
+            return HttpResponseBadRequest(json.dumps({'error': 'Invalid JSON'}), content_type='application/json')
+
+        phone = data.get('phone_number')
+        if not phone:
+            return HttpResponseBadRequest(json.dumps({'error': 'phone_number required'}), content_type='application/json')
+
+        name = data.get('name', '')
+        allowed = data.get('products_share_allowed', True)
+
+        contact, created = Contact.objects.update_or_create(
+            owner=user,
+            phone_number=phone,
+            defaults={'name': name, 'products_share_allowed': allowed}
+        )
+
+        status_code = 201 if created else 200
+        message = 'Contact created successfully' if created else 'Contact updated successfully'
+        return JsonResponse({'message': message, 'contact_id': contact.id}, status=status_code)
+
+    # -------------------- RETRIEVE / UPDATE / DELETE --------------------
+    elif contact_id:
+        try:
+            contact = Contact.objects.get(id=contact_id, owner=user)
+        except Contact.DoesNotExist:
+            return JsonResponse({'error': 'Contact not found'}, status=404)
+
+        # Retrieve
+        if request.method == 'GET':
+            data = {
+                'id': contact.id,
+                'phone_number': contact.phone_number,
+                'name': contact.name,
+                'products_share_allowed': contact.products_share_allowed,
+                'added_at': contact.added_at.isoformat(),
+            }
+            return JsonResponse(data, status=200)
+
+        # Update
+        elif request.method == 'PUT':
+            try:
+                data = json.loads(request.body.decode('utf-8'))
+            except json.JSONDecodeError:
+                return HttpResponseBadRequest(json.dumps({'error': 'Invalid JSON'}), content_type='application/json')
+
+            contact.name = data.get('name', contact.name)
+            contact.phone_number = data.get('phone_number', contact.phone_number)
+            contact.products_share_allowed = data.get('products_share_allowed', contact.products_share_allowed)
+            contact.save()
+            return JsonResponse({'message': 'Contact updated successfully'}, status=200)
+
+        # Delete
+        elif request.method == 'DELETE':
+            contact.delete()
+            return JsonResponse({'message': 'Contact deleted successfully'}, status=200)
+
+        else:
+            return HttpResponseNotAllowed(['GET', 'PUT', 'DELETE'])
+
+    return HttpResponseNotAllowed(['GET', 'POST'])
+
+
+# -----------------------------------------------------------
+# PRODUCTS CRUD
+# -----------------------------------------------------------
+
+@csrf_exempt
+@firebase_user_required
+def products_view(request, user_info=None, user_obj=None, product_id=None):
+    """
+    Handles:
+    - GET /products/ → List all products (with pagination + optional filters)
+    - POST /products/ → Create a product
+    - GET /products/<id>/ → Retrieve a single product
+    - PUT /products/<id>/ → Update a product
+    - DELETE /products/<id>/ → Delete a product
+    """
+    user = user_obj
+
+    # -------------------- LIST ALL PRODUCTS --------------------
+    if request.method == 'GET' and product_id is None:
+        search = request.GET.get('search', '')
+        page = int(request.GET.get('page', 1))
+        per_page = int(request.GET.get('per_page', 20))
+
+        qs = Product.objects.filter(owner=user)
+        if search:
+            qs = qs.filter(product_title__icontains=search)
+
+        paginator = Paginator(qs.order_by('-created_at'), per_page)
+        products_page = paginator.get_page(page)
+
+        data = [
+            {
+                'id': p.id,
+                'product_title': p.product_title,
+                'product_link': p.product_link,
+                'product_photo': p.product_photo,
+                'created_at': p.created_at.isoformat(),
+            }
+            for p in products_page
+        ]
+
+        return JsonResponse({
+            'products': data,
+            'page': page,
+            'total_pages': paginator.num_pages,
+            'total_products': paginator.count
+        }, status=200)
+
+    # -------------------- CREATE PRODUCT --------------------
+    elif request.method == 'POST' and product_id is None:
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+        except json.JSONDecodeError:
+            return HttpResponseBadRequest(json.dumps({'error': 'Invalid JSON'}), content_type='application/json')
+
+        title = data.get('product_title')
+        if not title:
+            return HttpResponseBadRequest(json.dumps({'error': 'product_title required'}), content_type='application/json')
+
+        product = Product.objects.create(
+            owner=user,
+            product_title=title,
+            product_link=data.get('product_link', ''),
+            product_photo=data.get('product_photo', '')
+        )
+
+        return JsonResponse({'message': 'Product created successfully', 'product_id': product.id}, status=201)
+
+    # -------------------- RETRIEVE / UPDATE / DELETE --------------------
+    elif product_id:
+        try:
+            product = Product.objects.get(id=product_id, owner=user)
+        except Product.DoesNotExist:
+            return JsonResponse({'error': 'Product not found'}, status=404)
+
+        # Retrieve
+        if request.method == 'GET':
+            data = {
+                'id': product.id,
+                'product_title': product.product_title,
+                'product_link': product.product_link,
+                'product_photo': product.product_photo,
+                'created_at': product.created_at.isoformat(),
+            }
+            return JsonResponse(data, status=200)
+
+        # Update
+        elif request.method == 'PUT':
+            try:
+                data = json.loads(request.body.decode('utf-8'))
+            except json.JSONDecodeError:
+                return HttpResponseBadRequest(json.dumps({'error': 'Invalid JSON'}), content_type='application/json')
+
+            product.product_title = data.get('product_title', product.product_title)
+            product.product_link = data.get('product_link', product.product_link)
+            product.product_photo = data.get('product_photo', product.product_photo)
+            product.save()
+            return JsonResponse({'message': 'Product updated successfully'}, status=200)
+
+        # Delete
+        elif request.method == 'DELETE':
+            product.delete()
+            return JsonResponse({'message': 'Product deleted successfully'}, status=200)
+
+        else:
+            return HttpResponseNotAllowed(['GET', 'PUT', 'DELETE'])
+
+    return HttpResponseNotAllowed(['GET', 'POST'])
+
+✅ Suggested urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    # Existing user endpoints
+    path('user/', views.user_operations, name='user_operations'),
+    path('register/', views.register_user, name='register_user'),
+
+    # Contacts endpoints
+    path('contacts/', views.contacts_view, name='contacts_list_create'),
+    path('contacts/<int:contact_id>/', views.contacts_view, name='contact_detail'),
+
+    # Products endpoints
+    path('products/', views.products_view, name='products_list_create'),
+    path('products/<int:product_id>/', views.products_view, name='product_detail'),
+]
+
+🔍 Features covered
+
+✅ Pagination (page and per_page)
+✅ Search filter for contacts (name) and products (product_title)
+✅ Ownership enforcement (only authenticated user’s data)
+✅ Full CRUD (GET, POST, PUT, DELETE)
+✅ Proper HTTP status codes & error responses
+
+Would you like me to refactor these into class-based views (APIView style with DRF) next for cleaner, modular design — while keeping your current Firebase decorator authentication?

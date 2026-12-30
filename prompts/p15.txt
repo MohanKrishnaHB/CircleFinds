@@ -1,0 +1,306 @@
+as you know circlefinds is the app through which you can find products your friends and family recommand.
+Here in product review adding page the steps to add review is causing friction because users have to copy link from amazon or flipkart and then add it in uour app.
+So I have brought APIs which search products in amazon which gives back products details.
+
+The idea is to divide review adding into below steps:
+1. first just show 1 text box asking "search product to add review or paste link"
+2. once user enters product name not link then call search API(3rd party API details given below) and show user products list with title and image
+3. once user clicks on any product then show that product image and title and stars input for review and a text box with 3 suggession, "It's good, I recommend it", "It's bad, I don't recommand it", add another one
+4. once user submits it's review, use get product details API(3rd party API details given below) to get data and store it in our database.
+
+data to be storred in our database.
+- I want to separate reviews from products, so when another user adds review to same product we don't store product details again, just store review.
+- I want to store product's data which helps user search it, like title, description, category, image url, link to amazon anything which helps to search it in future, I don't want price or other things which are not relavent to finding product.
+
+when user pasts link instead of search text follow below steps:
+1.
+    a. first use search by url API(3rd party API details given below) and see if you get any data, if you get any data, then take him to page similar to step 3 above (once user clicks on any product...)
+    b. storing data is similar to above steps because you will get data from product detail page
+2. 
+    a. if no data is returned or got any error then user currently used API to fetch product image and title and move ahead to get review.
+    b. here store minimum data whete ever this API could return in same structure as discussed above
+
+API details
+Product search APIs
+`curl --request GET \
+	--url 'https://real-time-amazon-data.p.rapidapi.com/search?query=Phone&page=1&country=US&sort_by=RELEVANCE&product_condition=ALL&is_prime=false&deals_and_discounts=NONE' \
+	--header 'Content-Type: application/json' \
+	--header 'x-rapidapi-host: real-time-amazon-data.p.rapidapi.com' \
+	--header 'x-rapidapi-key: ee96103d7fmsh2d1c2c5e55864b6p16b8e1jsn2a282828b836'`
+response:
+`{
+  "status": "OK",
+  "request_id": "ce6c6034-6fe1-4612-8a60-245dbf51d4f3",
+  "parameters": {
+    "query": "sponsored",
+    "country": "US",
+    "sort_by": "RELEVANCE",
+    "page": 1,
+    "is_prime": false
+  },
+  "data": {
+    "total_products": 671,
+    "country": "US",
+    "domain": "www.amazon.com",
+    "products": [
+      {
+        "asin": "B0DDVGBTMX",
+        "product_title": "IGK Sponsored - Scalp Treatment for Hair Growth – Hair Thickening Serum for Women – Promotes Fuller, Thicker Hair – Scalp Serum for Hair Density and Thinning - 2.1oz",
+        "product_price": "$45.00",
+        "unit_price": "$21.43",
+        "unit_count": 2,
+        "product_original_price": null,
+        "currency": "USD",
+        "product_star_rating": "4.3",
+        "product_num_ratings": 109,
+        "product_url": "https://www.amazon.com/dp/B0DDVGBTMX",
+        "product_photo": "https://m.media-amazon.com/images/I/61fI4lQMG5L._AC_UL960_FMwebp_QL65_.jpg",
+        "product_num_offers": 1,
+        "product_minimum_offer_price": "$45.00",
+        "is_best_seller": false,
+        "is_amazon_choice": true,
+        "is_prime": true,
+        "climate_pledge_friendly": false,
+        "sales_volume": "600+ bought in past month",
+        "delivery": "FREE delivery Wed, Jun 4 Or fastest delivery Sun, Jun 1",
+        "has_variations": false,
+        "product_badge": "Overall Pick",
+        "product_byline": "2.1 Ounce (Pack of 1)"
+      }
+    ]
+  }
+}`
+
+
+Product detail API
+`curl --request GET \
+	--url 'https://real-time-amazon-data.p.rapidapi.com/product-details?asin=B07ZPKBL9V&country=US' \
+	--header 'Content-Type: application/json' \
+	--header 'x-rapidapi-host: real-time-amazon-data.p.rapidapi.com' \
+	--header 'x-rapidapi-key: ee96103d7fmsh2d1c2c5e55864b6p16b8e1jsn2a282828b836'`
+response:
+`{
+  "status": "OK",
+  "request_id": "da4846e7-ceb7-4e35-a96c-a8079d6875d4",
+  "parameters": {
+    "asin": "B07KMBNGWV",
+    "country": "US",
+    "language": "en_US"
+  },
+  "data": {
+    "asin": "B07KMBNGWV",
+    "product_title": "Nike Brasilia Medium Training Backpack for Women and Men with Secure Storage & Water Resistant Coating, Black/Black/White",
+    "product_item_highlight": null,
+    "product_price": "40.00",
+    "product_original_price": "$45.00",
+    "minimum_order_quantity": null,
+    "currency": "USD",
+    "country": "US",
+    "product_byline": "Brand: Nike",
+    "product_byline_link": "https://www.amazon.com/Nike/b/ref=bl_dp_s_web_119088564011?ie=UTF8&node=119088564011&field-lbr_brands_browse-bin=Nike",
+    "product_byline_links": [
+      "https://www.amazon.com/Nike/b/ref=bl_dp_s_web_119088564011?ie=UTF8&node=119088564011&field-lbr_brands_browse-bin=Nike"
+    ],
+    "product_star_rating": "4.7",
+    "product_num_ratings": 5304,
+    "product_url": "https://www.amazon.com/dp/B07KMBNGWV",
+    "product_slug": null,
+    "product_photo": "https://m.media-amazon.com/images/I/51ta1CohpsL._AC_SL1000_.jpg",
+    "product_num_offers": 51,
+    "product_availability": "Only 3 left in stock - order soon.",
+    "is_best_seller": false,
+    "is_amazon_choice": false,
+    "is_prime": false,
+    "climate_pledge_friendly": false,
+    "sales_volume": "1K+ bought in past month",
+    "about_product": [
+      "DURABLE DESIGN: The medium-sized Nike Brasilia backpack is ideal for packing everything you need to get you through a day of training.",
+      "WATER-RESISTANT COATING: The Nike backpack has a water resistant coating on the bottom panel that helps keep your gear dry.",
+      "SECURE STORAGE: The backpack for women and men offers a main zipper compartment with spacious and secure storage when you're away from your locker, gym or home.",
+      "PADDED COMFORT: An athletic or school backpack with a padded back panel and shoulder straps, offering a more comfortable carrying experience.",
+      "INTERIOR POCKETS: The backpack for men and women has a plush-lined interior laptop pocket and additional storage for smaller valuables, such as headphones or electronics."
+    ],
+    "product_description": "The Nike Brasilia backpack offers a comfortable and durable design with enough space to store all your gear throughout the day. The water-resistant Nike backpack offers a padded sleeve for laptop storage and smaller zipper pockets to keep valuables secure.",
+    "product_information": {
+      "Product Dimensions": "7.87 x 5.91 x 1.97 inches",
+      "Item Weight": "1.14 Pounds",
+      "Department": "unisex-adult",
+      "Manufacturer": "Nike Apparel (Sporting Goods)",
+      "ASIN": "B07KMBNGWV",
+      "Item model number": "BA5954",
+      "Best Sellers Rank": "#30,382 in Clothing, Shoes & Jewelry (See Top 100 in Clothing, Shoes & Jewelry)  #48 in Casual Daypack Backpacks",
+      "Age Range Description": "Adult",
+      "Number Of Items": "1",
+      "Units": "1.0 Count",
+      "Capacity Total": "24 Liters"
+    },
+    "rating_distribution": {
+      "1": 2,
+      "2": 0,
+      "3": 3,
+      "4": 10,
+      "5": 85
+    },
+    "product_photos": [
+      "https://m.media-amazon.com/images/I/51ta1CohpsL._AC_SL1000_.jpg",
+      "https://m.media-amazon.com/images/I/51VlC1f4emL._AC_SL1000_.jpg",
+      "https://m.media-amazon.com/images/I/51aKUFlBYsL._AC_SL1000_.jpg",
+      "https://m.media-amazon.com/images/I/61nQY7exVjL._AC_SL1000_.jpg"
+    ],
+    "product_videos": [],
+    "user_uploaded_videos": [],
+    "has_video": false,
+    "product_details": {},
+    "customers_say": "Customers find this backpack durable with zippers that work well and appreciate its spacious design that holds shoes and snacks. The backpack features multiple pockets and compartments, making it suitable for school, sports, and work use. They like its appearance and consider it a good value for the price. The size receives mixed feedback, with some finding it nice while others say it's smaller than expected.",
+    "top_reviews": [
+      {
+        "review_id": "R1WPWW62PQL6RR",
+        "review_title": "Very good product",
+        "review_comment": "Great size for youth kids! Not too big but offers a ton of storage! Looks great and very durable for a great price",
+        "review_star_rating": "5",
+        "review_link": "https://www.amazon.com/gp/customer-reviews/R1WPWW62PQL6RR",
+        "review_author_id": "AGG32BNBA5F5KU4GM6C2UUNP7IZQ",
+        "review_author": "Allen E Joseph",
+        "review_author_url": "https://www.amazon.com/gp/profile/amzn1.account.AGG32BNBA5F5KU4GM6C2UUNP7IZQ/ref=cm_cr_dp_d_gw_tr?ie=UTF8",
+        "review_author_avatar": "https://m.media-amazon.com/images/S/amazon-avatars-global/default.png",
+        "review_images": [],
+        "review_video": null,
+        "review_date": "Reviewed in the United States on September 13, 2025",
+        "is_verified_purchase": true,
+        "reviewed_product_asin": "B07KMBNGWV",
+        "reviewed_product_variant": {
+          "Size": "Medium",
+          "Color": "Black/Black/White"
+        },
+        "is_vine": false
+      }
+    ],
+    "delivery": "FREE delivery Tuesday, September 30. Details Or fastest delivery Monday, September 22. Order within 6 hrs 41 mins. Details",
+    "primary_delivery_time": "Tuesday, September 30",
+    "category": {
+      "id": "aps",
+      "name": "All Departments"
+    },
+    "category_path": [
+      {
+        "id": "7141123011",
+        "name": "Clothing, Shoes & Jewelry",
+        "link": "https://www.amazon.com/amazon-fashion/b/ref=dp_bc_1?ie=UTF8&node=7141123011"
+      },
+      {
+        "id": "9479199011",
+        "name": "Luggage & Travel Gear",
+        "link": "https://www.amazon.com/Luggage-Travel-Gear/b/ref=dp_bc_2?ie=UTF8&node=9479199011"
+      },
+      {
+        "id": "360832011",
+        "name": "Backpacks",
+        "link": "https://www.amazon.com/backpacks/b/ref=dp_bc_3?ie=UTF8&node=360832011"
+      },
+      {
+        "id": "2404179011",
+        "name": "Casual Daypacks",
+        "link": "https://www.amazon.com/Casual-Daypacks/b/ref=dp_bc_4?ie=UTF8&node=2404179011"
+      }
+    ],
+    "product_variations_dimensions": [
+      "size",
+      "color"
+    ],
+    "product_variations": {
+      "color": [
+        {
+          "asin": "B07NJQL5M7",
+          "value": "Black/Black/Habanero Red",
+          "photo": "https://m.media-amazon.com/images/I/410-9Rr7HUL.jpg",
+          "is_available": true
+        },
+        {
+          "asin": "B07KMBNGWV",
+          "value": "Black/Black/White",
+          "photo": "https://m.media-amazon.com/images/I/31UPDBorvDL.jpg",
+          "is_available": true
+        },
+        {
+          "asin": "B07KMBBK59",
+          "value": "Midnight Navy/Black/White",
+          "photo": "https://m.media-amazon.com/images/I/41l2phAlDCL.jpg",
+          "is_available": true
+        },
+        {
+          "asin": "B07KMB44J4",
+          "value": "University Red/Black/White",
+          "photo": "https://m.media-amazon.com/images/I/41ljeLttoNL.jpg",
+          "is_available": true
+        }
+      ]
+    },
+    "all_product_variations": {
+      "B07NJQL5M7": {
+        "size": "Medium",
+        "color": "Black/Black/Habanero Red"
+      },
+      "B07KMB44J4": {
+        "size": "Medium",
+        "color": "University Red/Black/White"
+      },
+      "B07KMBBK59": {
+        "size": "Medium",
+        "color": "Midnight Navy/Black/White"
+      },
+      "B07KMBNGWV": {
+        "size": "Medium",
+        "color": "Black/Black/White"
+      }
+    },
+    "has_aplus": false,
+    "has_brandstory": false,
+    "landing_asin": "B07KMBNGWV",
+    "parent_asin": "B07KTK7W19"
+  }
+}`
+
+Search by url
+`curl --request GET \
+	--url 'https://real-time-amazon-data.p.rapidapi.com/scrape-by-url?url=https%3A%2F%2Fwww.amazon.com%2Fs%3Fk%3Dninja&country=US&return_html=false' \
+	--header 'Content-Type: application/json' \
+	--header 'x-rapidapi-host: real-time-amazon-data.p.rapidapi.com' \
+	--header 'x-rapidapi-key: ee96103d7fmsh2d1c2c5e55864b6p16b8e1jsn2a282828b836'`
+response:
+`{
+  "status": "OK",
+  "request_id": "eb7b1700-814c-4bfc-89f6-7614d7793f93",
+  "parameters": {
+    "url": "https://www.amazon.com/s?k=ninja",
+    "country": "US",
+    "language": "en_US"
+  },
+  "data": {
+    "page_type": "search",
+    "country": "US",
+    "domain": "www.amazon.com",
+    "products": [
+      {
+        "asin": "B0DB8ZN253",
+        "product_title": "Ninja Blast Max, Portable Blender + Twist &amp; Go, Personal Smoothie, Blend, Ice Crush, 3 Programs, Cordless, 22 oz removable Vessel, Dishwasher Safe, Leakproof, Navy, BC251NV",
+        "product_price": "GBP 52.85",
+        "product_original_price": "GBP 75.50",
+        "currency": "USD",
+        "product_star_rating": "4.4",
+        "product_num_ratings": 2273,
+        "product_url": "https://www.amazon.com/dp/B0DB8ZN253",
+        "product_photo": "https://m.media-amazon.com/images/I/71lJNuwnCcL._AC_UY654_FMwebp_QL65_.jpg",
+        "product_num_offers": 3,
+        "product_minimum_offer_price": "GBP 48.62",
+        "is_best_seller": false,
+        "is_amazon_choice": true,
+        "is_prime": false,
+        "climate_pledge_friendly": false,
+        "sales_volume": "3K+ bought in past month",
+        "delivery": "GBP 8.64 delivery Tue, Apr 14Ships to United Kingdom",
+        "has_variations": true,
+        "product_badge": "Overall Pick"
+      }
+    ]
+  }
+}`

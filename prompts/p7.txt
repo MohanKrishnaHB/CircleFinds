@@ -1,0 +1,4 @@
+I noticed below issues
+1. on home screen, contact access popup shows every time I visit the page, I should only see it if I don't have contacts permission
+2. on registration screen also I see the popup and a button above register button even after having contacts permission, I should only see those if I don't have contacts permission
+3. and if user doesn't give contacts permission, logout him immediatly, if he doesn't give permission on register screen, don't let him register

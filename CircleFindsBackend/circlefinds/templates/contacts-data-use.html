@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="{% static 'app/images/favicon.png' %}?v=3" sizes="48x48">
+  <link rel="icon" href="{% static 'app/images/favicon.svg' %}?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'app/images/apple-touch-icon.png' %}?v=3">
+  <meta name="theme-color" content="#2F6FDE">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts Data Use - CircleFinds</title>
+  <style>
+    html {overflow-x: hidden;}
+    body {font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin:0; background:#F5F8FE; color:#1B2A45; overflow-wrap: break-word;}
+    header {background: linear-gradient(135deg, #F5F8FE, #D6E3FB); color:#1B2A45; padding:28px 20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.08); margin-bottom:30px;}
+    .brand-lockup {display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:8px;}
+    .brand-lockup img {height:42px; width:auto;}
+    main {padding:32px 20px; max-width:920px; margin:auto; background:white; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,0.05); border:1px solid #D6E2F8;}
+    h2 {color:#1F4FA8; margin-top:28px;}
+    h1, header h2 {color:#1B2A45; margin:0;}
+    header a {color:#1B2A45; text-decoration:none;}
+    p, li {line-height:1.65;}
+    footer {padding:20px; text-align:center; font-size:14px; margin-top:30px; color:#5B6478;}
+    a {color:#1F4FA8; text-decoration:none;}
+    a:hover {text-decoration:underline;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-lockup">
+      <img src="{% static 'app/images/circlefinds_logo.svg' %}" alt="CircleFinds logo">
+      <a href="/"><h1>CircleFinds</h1></a>
+    </div>
+    <h2>Contacts Data Use</h2>
+  </header>
+
+  <main>
+    <p><strong>Last updated:</strong> May 14, 2026</p>
+    <p>
+      This page explains how CircleFinds uses contacts data when you grant Contacts permission on your device.
+    </p>
+
+    <h2>1. Why we ask for Contacts permission</h2>
+    <ul>
+      <li>To help show recommendations among people you know</li>
+      <li>To support contact-based sharing and visibility controls</li>
+      <li>To improve who can see products shared in your circle</li>
+    </ul>
+
+    <h2>2. What happens when permission is granted</h2>
+    <p>
+      When Contacts permission is granted, contact data may be synced to CircleFinds servers while you use the app,
+      so contact-based features can function.
+    </p>
+
+    <h2>3. How long data is retained</h2>
+    <p>
+      Contacts-related data may be retained as needed for service operation, security, dispute handling, and legal compliance.
+    </p>
+
+    <h2>4. Your choices and controls</h2>
+    <ul>
+      <li>You can allow or deny Contacts access at any time in device settings</li>
+      <li>You can use CircleFinds without Contacts permission, with reduced contact-based functionality</li>
+      <li>You can request account deletion from within the app</li>
+    </ul>
+
+    <h2>5. Related policies</h2>
+    <p>
+      See our full <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms & Conditions</a>.
+    </p>
+
+    <h2>6. Contact us</h2>
+    <p>
+      For data-use questions, contact us at <a href="mailto:circlefinds.com@gmail.com">circlefinds.com@gmail.com</a>.
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="/">Home</a> | <a href="/privacy/">Privacy Policy</a> | <a href="/terms/">Terms & Conditions</a></p>
+    <p>&copy; 2026 CircleFinds. All rights reserved.</p>
+  </footer>
+</body>
+</html>

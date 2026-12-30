@@ -1,0 +1,132 @@
+Excellent choice 💪 — using Azure Blob Storage for profile photos is a reliable and scalable approach, especially since you’re already deploying your Django app to Azure App Service.
+
+Let’s go step-by-step on how to integrate Azure Blob Storage as the backend for your Django FileField uploads.
+
+🧭 Step-by-Step: Configure Azure Blob Storage for Django Media Files
+🧩 1. Install Required Packages
+
+Install the Azure storage SDK and Django integration:
+
+pip install django-storages azure-storage-blob
+
+
+Then, add storages to INSTALLED_APPS in settings.py:
+
+INSTALLED_APPS = [
+    ...,
+    'storages',
+]
+
+🗝️ 2. Create a Blob Storage Account on Azure
+
+If you haven’t already:
+
+Go to Azure Portal → Storage Accounts
+
+Click Create
+
+Choose your subscription & resource group
+
+Set:
+
+Performance: Standard
+
+Redundancy: LRS (Locally Redundant Storage) is enough for dev
+
+After creation, open it → click Containers
+
+Create a container (e.g. media)
+
+Public access level: Blob (anonymous read access for blobs only) (for public profile pictures)
+OR keep it private (and serve with signed URLs later)
+
+🔑 3. Get Your Storage Credentials
+
+In the Storage Account → Access Keys, copy:
+
+STORAGE_ACCOUNT_NAME
+
+STORAGE_ACCOUNT_KEY
+
+Or, better yet, use Azure Managed Identity or SAS token in production — but for now, we’ll use keys.
+
+⚙️ 4. Update settings.py
+
+Replace your current MEDIA_URL/MEDIA_ROOT config with this:
+
+import os
+
+# -----------------------
+# Azure Blob Storage Config
+# -----------------------
+AZURE_ACCOUNT_NAME = "your_storage_account_name"
+AZURE_ACCOUNT_KEY = "your_storage_account_key"
+AZURE_CONTAINER = "media"  # your blob container name
+AZURE_CUSTOM_DOMAIN = f"{AZURE_ACCOUNT_NAME}.blob.core.windows.net"
+
+# Use Azure Storage for uploaded files
+DEFAULT_FILE_STORAGE = "storages.backends.azure_storage.AzureStorage"
+
+# Configure Azure Storage backend
+AZURE_ACCOUNT_NAME = AZURE_ACCOUNT_NAME
+AZURE_ACCOUNT_KEY = AZURE_ACCOUNT_KEY
+AZURE_CONTAINER = AZURE_CONTAINER
+AZURE_CUSTOM_DOMAIN = AZURE_CUSTOM_DOMAIN
+
+MEDIA_URL = f"https://{AZURE_CUSTOM_DOMAIN}/{AZURE_CONTAINER}/"
+
+🧱 5. (Optional) Create a Custom Azure Storage Class
+
+If you want more flexibility (e.g., separate containers for static vs media), create a file storage_backends.py inside your Django app:
+
+from storages.backends.azure_storage import AzureStorage
+
+class AzureMediaStorage(AzureStorage):
+    account_name = 'your_storage_account_name'
+    account_key = 'your_storage_account_key'
+    azure_container = 'media'
+    expiration_secs = None  # public access, no token expiry
+
+
+Then in settings.py:
+
+DEFAULT_FILE_STORAGE = 'your_app.storage_backends.AzureMediaStorage'
+MEDIA_URL = f"https://{AZURE_ACCOUNT_NAME}.blob.core.windows.net/media/"
+
+📸 6. Update Your Model (no change needed)
+
+You can keep:
+
+profile_photo = models.FileField(upload_to='profile_photos/', blank=True)
+
+
+Now, when a user uploads, Django automatically stores the file in Azure Blob under:
+
+https://<youraccount>.blob.core.windows.net/media/profile_photos/<filename>
+
+🧪 7. Test Upload
+
+In your API (like /register_user or /user_operations), upload a file via multipart/form-data.
+Once uploaded, check your Azure Portal → Blob Container → media/profile_photos/.
+
+🔒 8. (Optional) For Private Media Access
+
+If you want private blobs instead of public URLs, you can:
+
+Set the container’s access level to Private
+
+Generate SAS tokens for temporary signed URLs
+
+Use AzureBlobServiceClient in Django to create signed URLs per request.
+
+That’s a bit more advanced — I can show you how if you prefer secure/private access (like in WhatsApp’s profile pictures).
+
+✅ Summary
+Step	Purpose
+Install django-storages + azure-storage-blob	Azure integration
+Create Azure Blob container	Store uploaded media
+Update settings	Point DEFAULT_FILE_STORAGE to Azure backend
+Upload normally	Django handles it automatically
+(Optional) Add signed URL generation	For private media
+
+Would you like me to show you how to configure Azure Blob Storage for static files (JS/CSS) as well — or just keep it for media uploads?

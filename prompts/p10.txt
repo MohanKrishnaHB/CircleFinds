@@ -1,0 +1,2 @@
+This is the app I am developing Circlefinds, CircleFinds-App folder contains flutter code for the app to work in androind and ios, CircleFindsBackend folder contains backend APIs along with some webpages as I am using the same for company website
+go through all the files and projects to understand it's working and let me know when ready we will start working on some features.
